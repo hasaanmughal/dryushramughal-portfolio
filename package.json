@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "build:worker": "opennextjs-cloudflare build",
     "preview:worker": "opennextjs-cloudflare preview",
+    "staff:invite": "node --env-file=.env.local scripts/invite-staff.mjs",
     "check:worker-size": "node scripts/check-worker-size.mjs"
   },
   "engines": {

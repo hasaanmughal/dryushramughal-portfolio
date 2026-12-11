@@ -1,0 +1,42 @@
+# Staff authentication — Phase 2
+
+No live Supabase project or staff accounts have been created. Use synthetic identities until provider terms, region and privacy gates are approved. This guide describes the implemented flow and the remaining manual acceptance steps.
+
+## Request and authorization flow
+
+Staff login is server-side email/password authentication through the existing Supabase Auth SDK. There is no signup endpoint, client-side Supabase SDK or role-selection form. Every protected operation calls Auth getUser (an authoritative provider request) and reads the current staff_profiles row through the user's RLS-bound client. It checks user ID, known role and active=true. User metadata and cookie payloads are never used to assign roles. Doctor/receptionist roles come only from trusted provisioning.
+
+Next Proxy refreshes sessions for /admin and /api/v1/admin before rendering, forwards refreshed cookies to Server Components and returns them to the browser. It is not an authorization boundary: protected layouts, each protected page and the session API check independently. Public login, invitation and denial pages are outside the protected route group. Provider/configuration failures lead to a safe unavailable login page or API 503; no dashboard fallback or mock-auth mode exists.
+
+All authentication actions use JSON Route Handlers. Mutations require an Origin matching NEXT_PUBLIC_SITE_URL exactly and reject cross-site Sec-Fetch-Site values. They ignore client Host/X-Forwarded-Host for trust decisions. Read bodies are bounded to 8 KiB, even without Content-Length. Zod rejects unexpected fields, invalid email/token values and oversized passwords. Redirect destinations are fixed internal paths. Browser forms submit credentials in POST bodies only.
+
+SDK session cookies are host-only, HttpOnly, SameSite=Lax, path=/ and Secure on HTTPS. Plain HTTP is allowed only for local development. They have an eight-hour browser-cookie lifetime renewed when the SDK writes a refreshed session; this is not a paid provider session-timeout feature or an absolute session limit. Auth never stores tokens in localStorage or returns them in JSON. All matched private pages and auth/API responses use no-store, no-referrer, noindex and frame-denial headers. Do not add public CDN caching for these routes.
+
+Logout calls signOut with scope=local; other devices stay signed in. Failure responses clear local session cookies too, but provider-side revocation may need a retry. Invalid login/invitation attempts clear pending session cookies even if provider logout fails. Role deactivation is checked on every server request; direct database RLS also checks current active status. A previously issued access JWT can remain cryptographically valid until expiry, so incident response must deactivate the staff row as well as revoke provider sessions.
+
+Supabase's persistent Auth rate limits apply; 429 is preserved with a safe retry response. No in-memory rate limiter is used. Hosted throttling and abuse behavior must be verified before exposing login. Guest Turnstile and bounded booking/inquiry abuse controls remain their later phases. Do not log passwords, Auth errors, request bodies, cookies or invitation fragments. Keep request-body logging disabled in hosting/proxy tooling.
+
+## Local configuration
+
+Copy .env.example to ignored .env.local and configure only the public Supabase URL/key and the exact site origin for runtime login. No service-role, Turnstile, Resend or email key is needed for staff login. The service-role client still explicitly requires its secret when invoked. A completely unconfigured placeholder remains runnable; staff access fails closed until configured. Never send secrets in chat.
+
+Auth SDK queries use a narrow hand-maintained StaffDatabase projection for staff_profiles, plus Zod runtime validation. It is not a claim of generated full Supabase schema types. Generate the full SDK schema once a complete Supabase environment is available, before Phase 3 data access.
+
+## Trusted operator: first staff invitation
+
+1. After approved provisioning, apply all migrations. In Supabase Auth settings disable **Allow new users to sign up**; disable anonymous sign-ins and unused identity providers. Set the site URL to the exact approved origin. Do not expose the private schema. Verify a direct public signup attempt is rejected before accepting staff use.
+2. Use an operator-controlled machine and ignored .env.local with NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SITE_URL and SUPABASE_SERVICE_ROLE_KEY. Do not deploy the operator script as an API or expose the service key to the browser.
+3. Run `npm run staff:invite`. Enter the staff email and doctor/receptionist role locally. The script creates a provider invite using admin.generateLink (no email is sent) and inserts an active staff_profiles row using the returned Auth user ID. No signup trigger copies user metadata into roles.
+4. The script restricts .staff-invites to the current OS principal (Windows ACL, or Unix directory 0700/file 0600). It writes a one-time invitation into an ignored UUID-named file and prints neither token nor email. Share the file's link privately with the intended recipient through an owner-controlled channel, then securely remove it. No agent automatically sends a message or email.
+5. The link uses /admin/accept-invite#token_hash=... . The fragment stays out of HTTP requests and is removed from browser history on mount. The user chooses a 12–128 character password. The handler verifies an invite token with Supabase, checks the provisioned active role, then sets the password and returns a safe staff profile with session cookies.
+6. Confirm both roles through real login, refresh and logout tests. Confirm inactive/unprovisioned accounts and receptionist doctor-only requests are denied. Do not use real patient data for these checks.
+
+Provisioning spans Auth and PostgreSQL, so it is not one atomic transaction. A failed role insert leaves an Auth account without staff privileges; inspect and resolve it using the trusted dashboard before retrying. A token can be consumed before password update completes; if this happens, or for an already-confirmed user who forgot a password, use Supabase's trusted administrative user-management tools to set a new password and share it privately. There is no public recovery flow or automatic recovery email in this increment. Do not delete or overwrite an existing user's role blindly. No invitation-renewal behavior is assumed without hosted verification.
+
+For deprovisioning, set staff_profiles.active=false using trusted operator access and revoke Auth sessions. Recheck application and direct RLS denial immediately. Avoid deleting role/audit history as a shortcut. Only trusted operators can grant/change roles; no self-service staff management endpoints exist.
+
+## Verification and remaining acceptance
+
+Automated tests use synthetic provider responses to exercise the actual request/session/route adapters, plus real embedded PostgreSQL for RLS. Browser smoke tests verify the login form, fail-closed unconfigured routes and fragment handling. These do not establish live credentials, Auth project configuration, provider email delivery, token single-use/expiry, actual JWT refresh or cross-device revocation behavior. Those remain manual/hosted acceptance gates; no provider requests were made by the invitation tool during development.
+
+Sources reviewed 2026-12-11: [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [SSR advanced guide](https://supabase.com/docs/guides/auth/server-side/advanced-guide), [admin.generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink), [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits). Version-specific Next Proxy/cookies guides and installed SSR cookie adapter types were also reviewed locally.

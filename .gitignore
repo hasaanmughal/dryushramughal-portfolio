@@ -17,3 +17,4 @@ test-results/
 backups/
 .git-sha1-backup/
 .git-sha256-stage/
+.staff-invites/
