@@ -37,8 +37,17 @@ vi.mock("@supabase/ssr", () => ({
     };
   },
 }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ getAll: () => [] }),
+}));
+vi.mock("next/navigation", () => ({
+  redirect: (path: string) => {
+    throw new Error(`redirect:${path}`);
+  },
+}));
 import { handleAuth } from "../../src/features/auth/handlers";
 import { proxy } from "../../src/proxy";
+import { staffForPage } from "../../src/features/auth/server";
 
 const id = "00000000-0000-4000-8000-000000000100";
 const origin = "https://site.example";
@@ -86,6 +95,28 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("actual auth HTTP adapters with synthetic provider", () => {
+  it("protects Server Component pages independently of Proxy", async () => {
+    expect((await staffForPage()).role).toBe("doctor");
+    mock.maybeSingle.mockResolvedValue({
+      data: { id, role: "receptionist", active: true },
+      error: null,
+    });
+    await expect(staffForPage(["doctor"])).rejects.toThrow(
+      "redirect:/admin/access-denied",
+    );
+    mock.getUser.mockResolvedValue({
+      data: { user: null },
+      error: { name: "AuthSessionMissingError", status: 400 },
+    });
+    await expect(staffForPage()).rejects.toThrow("redirect:/admin/login");
+    mock.getUser.mockResolvedValue({
+      data: { user: null },
+      error: { status: 503 },
+    });
+    await expect(staffForPage()).rejects.toThrow(
+      "redirect:/admin/login?unavailable=1",
+    );
+  });
   it("logs in using only public credentials with secure server-only cookies", async () => {
     const response = await handleAuth(
       request("/api/v1/auth/login", {
