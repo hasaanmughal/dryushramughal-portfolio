@@ -82,6 +82,14 @@ afterAll(async () => {
 });
 
 describe("migrations and database invariants", () => {
+  it("passes the owner-facing read-only hosted schema verification", async () => {
+    const results = await db.exec(readFileSync("supabase/verify.sql", "utf8"));
+    expect(
+      results.some((result) =>
+        result.rows.some((row) => row.result === "SCHEMA_CHECKS_PASSED"),
+      ),
+    ).toBe(true);
+  });
   it("enables RLS on every application table", async () => {
     const result = await db.query<{ relname: string; relrowsecurity: boolean }>(
       "select relname, relrowsecurity from pg_class join pg_namespace n on n.oid = relnamespace where n.nspname = 'public' and relkind = 'r'",
