@@ -1,0 +1,9 @@
+node_modules
+.next
+.open-next
+.wrangler
+package-lock.json
+AGENTS.md
+coverage
+playwright-report
+test-results
