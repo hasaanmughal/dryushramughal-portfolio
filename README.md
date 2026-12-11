@@ -28,4 +28,6 @@ Use feature branches and independently useful Conventional Commits. Commit each 
 
 See [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [API scope](docs/API.md) and [deployment](docs/DEPLOYMENT.md).
 
+For the new empty hosted project, follow [Supabase SQL Editor setup](docs/SUPABASE_SETUP.md). Apply the existing migrations once, then run `supabase/verify.sql`; do not seed the hosted database or assume it is configured before those results are confirmed.
+
 Database tests execute migrations in embedded PostgreSQL with synthetic roles. They do not replace hosted Supabase or multi-connection concurrency checks. Browser tests require a production build first; Windows sandboxed environments may require process-control permission to stop the local test server. Worker preview and size checks are local only, with no deployment script configured.

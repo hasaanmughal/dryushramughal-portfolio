@@ -1,6 +1,18 @@
 # Project status
 
-Date: 2026-12-11 (Asia/Karachi). Phases 0–1 complete; Phase 2 implementation complete locally with hosted/operator acceptance pending. No Phase 3–7 workflows implemented. Current branch: feature/staff-auth, pushed without merging into main.
+Date: 2026-12-11 (Asia/Karachi). Phases 0–1 complete; Phase 2 implementation complete locally with hosted/operator acceptance pending. No Phase 3–7 workflows implemented. Current work: owner-guided database setup on feature/supabase-setup, based on feature/staff-auth; no merges into main.
+
+## Hosted database setup preparation — 2026-12-11
+
+Owner supplied https://bxjwtpocjikxebvmymkw.supabase.co and confirmed the project is new/empty and on Free. Owner chose guidance through SQL Editor. Region is not yet recorded. The browser host is unavailable, and the public URL does not authorize SQL execution; no hosted changes or credential configuration are claimed.
+
+Added supabase/verify.sql, with a real embedded PostgreSQL execution test, and docs/SUPABASE_SETUP.md for ordered migrations, read-only verification, provider Auth settings and private local environment configuration. No existing migrations changed and no seed data was run. Metadata checks do not replace hosted Auth/RLS behavior acceptance. Manual SQL Editor execution will need CLI history reconciliation before future db push.
+
+Last checks in this setup session: 51 Vitest tests passed, including the new verification script; lint, route generation/typecheck, formatting and git diff --check passed. App/browser/Worker builds were not repeated for this SQL-check/documentation-only change; their last executed results are in the Phase 2 report. No credentials, real contacts or provider accounts were created by the agent.
+
+Next: owner runs the three migration files once, in order, in the named project's SQL Editor, then supabase/verify.sql and reports the safe result. Stop on any error. After verified schema: record region, disable public signup/anonymous/unused providers, configure keys only in ignored .env.local and perform synthetic Auth acceptance. No real patient or commercial use until provider/privacy/retention gates are resolved. Keep Free with no upgrades/add-ons.
+
+Setup commit: 28252ad — test(db): add read-only hosted schema verification. The setup-guide/status handoff commit follows it; use current git log for that SHA-256 hash. The phase report below remains historical for the staff-auth implementation.
 
 ## Phase 2 report — 2026-12-11
 

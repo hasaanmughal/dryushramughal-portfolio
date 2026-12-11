@@ -1,6 +1,6 @@
 # Deployment and operating constraints
 
-No services created, billing activated, credentials supplied or deployments performed. Deployment is Phase 7 and requires owner authorization. Phase 2 staff-auth implementation is complete locally, with live provider acceptance pending; see [AUTH.md](AUTH.md). Target recurring cost: PKR 0. Use workers.dev HTTPS and Supabase's default project URL. No custom domain, paid APIs, R2 bucket, KV, queues or paid fallback.
+Owner reports a new empty Supabase Free project at bxjwtpocjikxebvmymkw.supabase.co; region is not recorded, and no agent SQL execution or credential configuration has occurred. No application hosting, billing activation or deployment was performed. Deployment is Phase 7 and requires owner authorization. Phase 2 staff-auth implementation is complete locally, with live provider acceptance pending; see [AUTH.md](AUTH.md). Follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md) for the owner-selected SQL Editor setup. Target recurring cost: PKR 0. Use workers.dev HTTPS and Supabase's default project URL. No custom domain, paid APIs, R2 bucket, KV, queues or paid fallback.
 
 ## Compatibility review — 2026-12-11
 
