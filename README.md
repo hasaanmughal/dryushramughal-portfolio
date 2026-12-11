@@ -22,7 +22,7 @@ npm run check:worker-size
 
 Copy `.env.example` to `.env.local` only when integrations are needed. Never commit credentials. The placeholder builds without credentials; integrated execution requires validated configuration.
 
-Use feature branches and independently useful Conventional Commits. Stage explicit paths. Do not push, merge or configure deployment without owner authorization. No remote is configured yet; the supplied empty repository is https://github.com/hasaanmughal/dryushramughal-portfolio.git.
+Use feature branches and independently useful Conventional Commits. Commit each completed meaningful change, stage explicit paths and push to the configured origin, https://github.com/hasaanmughal/dryushramughal-portfolio.git, under the owner's standing authorization. Preserve all history without squashing. Merging, force pushes, history rewrites and deployment still require separate authorization.
 
 See [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [API scope](docs/API.md) and [deployment](docs/DEPLOYMENT.md).
 

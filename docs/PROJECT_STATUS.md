@@ -2,6 +2,14 @@
 
 Date: 2026-12-11 (Asia/Karachi). Phase 0 complete. Phase 1 foundation complete; hosted integration checks remain blocked. No Phase 2–7 functionality implemented.
 
+## Publication update — 2026-12-11
+
+Owner now authorizes normal future pushes without repeated confirmation, and commits for each completed meaningful change. Origin is configured to the supplied GitHub repository. Initial remote inspection showed an unborn main branch and SHA-256 object format; the local repository used SHA-1. Two push attempts failed before any refs were created because Git cannot transfer between these formats.
+
+Owner explicitly approved converting a separate copy and publishing the full preserved history. Conversion preserves commit sequence, trees, messages, authors and timestamps while necessarily changing object IDs. Original SHA-1 history is retained in ignored .git-sha1-backup; the temporary conversion repository is ignored as .git-sha256-stage. The existing ten implementation commits plus this workflow/status update will be published to initial main and feature/foundation, without squash or force push. Verify final remote tips against local HEAD after publication; this report is committed before that final action. Historical reports and short hashes below describe the original SHA-1 history; use current git log for converted IDs.
+
+No application changes in this session. Validation: whitespace/format checks and exact history-content comparison during conversion; application tests from the preceding phase reports remain the last executed app checks. No hosted infrastructure, deployment or later-phase implementation is authorized by this push instruction.
+
 ## Phase 0 report
 
 - Inspected local folder (AGENTS.md only) and remote (no refs). Initialized feature/foundation using existing Git identity. Owner instructions preserved unchanged, including disabling Next's generated agent-block behavior.
@@ -9,7 +17,7 @@ Date: 2026-12-11 (Asia/Karachi). Phase 0 complete. Phase 1 foundation complete; 
 - Added pull-request/manual Linux CI for lint, route type generation/typecheck, formatting, unit/database tests, production build, Chromium smoke and Worker build/size checks. No deploy workflow or scheduled jobs.
 - Files: root tooling/configuration, src/app/layout.tsx, src/app/(public)/page.tsx, tests/e2e, scripts/check-worker-size.mjs, .github/workflows/checks.yml, README and docs. AGENTS.md is the authoritative root file.
 - Validation: lint, typecheck, formatting, Next production build and Chromium smoke passed locally. CI definition is committed but has not executed on GitHub. Initial Windows sandbox browser teardown required a rerun with process-control permission; final command exited 0.
-- Manual: owner-authorized remote configuration/push remains pending. No GitHub changes have been made. No visual design finalized.
+- Initial handoff: remote configuration/push was pending owner authorization; superseded by the publication update above. No visual design finalized.
 
 ## Phase 1 report
 
@@ -23,7 +31,7 @@ Date: 2026-12-11 (Asia/Karachi). Phase 0 complete. Phase 1 foundation complete; 
 
 ## Commit history
 
-All commits are local on feature/foundation. The final documentation handoff commit follows this list; obtain its hash with `git log -1` rather than storing a self-referential hash.
+Original SHA-1 implementation history is listed below; publication converts these IDs to SHA-256. The publication workflow update follows this list. Use current `git log` for authoritative converted hashes.
 
 | Hash    | Subject                                                             |
 | ------- | ------------------------------------------------------------------- |
@@ -36,6 +44,7 @@ All commits are local on feature/foundation. The final documentation handoff com
 | 3176355 | test(db): execute migrations and verify constraints and RLS         |
 | 7c8d297 | ci: validate foundation and OpenNext builds on pull requests        |
 | b935c54 | fix: preserve owner instructions and stabilize browser smoke setup  |
+| 4b7db89 | docs: record phase reports and free-tier operating gates            |
 
 ## Pending and blockers
 
