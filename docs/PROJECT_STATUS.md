@@ -4,13 +4,17 @@ Date: 2026-12-11 (Asia/Karachi). Phases 0–1 complete; Phase 2 implementation c
 
 ## Hosted database setup preparation — 2026-12-11
 
+Update: owner supplied a Supabase SQL Editor screenshot showing the expected SCHEMA_CHECKS_PASSED result with expected_application_tables=15. Record hosted schema metadata verification as owner-executed and evidenced by the screenshot; no direct agent SQL/connection or hosted role/Auth behavior is claimed. Do not rerun the successful initial migrations. Next: disable public signup/anonymous sign-ins and unused providers, set the matching local site origin, configure ignored .env.local, record region, then perform synthetic staff acceptance. CLI migration history repair and full schema type generation remain pending.
+
+This evidence-recording increment changes documentation only; formatting/whitespace checks were executed. No app/database tests were rerun; the last setup run remains 51 passing local Vitest tests with lint/typecheck as recorded below. No credentials, patient data or application hosting were introduced.
+
 Owner supplied https://bxjwtpocjikxebvmymkw.supabase.co and confirmed the project is new/empty and on Free. Owner chose guidance through SQL Editor. Region is not yet recorded. The browser host is unavailable, and the public URL does not authorize SQL execution; no hosted changes or credential configuration are claimed.
 
 Added supabase/verify.sql, with a real embedded PostgreSQL execution test, and docs/SUPABASE_SETUP.md for ordered migrations, read-only verification, provider Auth settings and private local environment configuration. No existing migrations changed and no seed data was run. Metadata checks do not replace hosted Auth/RLS behavior acceptance. Manual SQL Editor execution will need CLI history reconciliation before future db push.
 
 Last checks in this setup session: 51 Vitest tests passed, including the new verification script; lint, route generation/typecheck, formatting and git diff --check passed. App/browser/Worker builds were not repeated for this SQL-check/documentation-only change; their last executed results are in the Phase 2 report. No credentials, real contacts or provider accounts were created by the agent.
 
-Next: owner runs the three migration files once, in order, in the named project's SQL Editor, then supabase/verify.sql and reports the safe result. Stop on any error. After verified schema: record region, disable public signup/anonymous/unused providers, configure keys only in ignored .env.local and perform synthetic Auth acceptance. No real patient or commercial use until provider/privacy/retention gates are resolved. Keep Free with no upgrades/add-ons.
+Initial preparation next step was to run the migrations and verification; the owner-supplied success evidence above now supersedes that pending status. Remaining: record region, disable public signup/anonymous/unused providers, configure keys only in ignored .env.local and perform synthetic Auth acceptance. No real patient or commercial use until provider/privacy/retention gates are resolved. Keep Free with no upgrades/add-ons.
 
 Setup commit: 28252ad — test(db): add read-only hosted schema verification. The setup-guide/status handoff commit follows it; use current git log for that SHA-256 hash. The phase report below remains historical for the staff-auth implementation.
 
