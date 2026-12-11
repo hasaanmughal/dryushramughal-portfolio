@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseServerEnvironment } from "../../src/lib/validation/environment";
+import {
+  parseAuthEnvironment,
+  parseServerEnvironment,
+} from "../../src/lib/validation/environment";
 
 const fixture = {
   NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
@@ -10,6 +13,30 @@ const fixture = {
   TURNSTILE_SECRET_KEY: "synthetic-turnstile-key",
 };
 describe("environment validation", () => {
+  it("allows staff auth without guest-form, privileged or email credentials", () => {
+    const env = {
+      NEXT_PUBLIC_SUPABASE_URL: fixture.NEXT_PUBLIC_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        fixture.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      NEXT_PUBLIC_SITE_URL: fixture.NEXT_PUBLIC_SITE_URL,
+    };
+    expect(parseAuthEnvironment(env)).toEqual(env);
+    expect(parseServerEnvironment(env).EMAIL_ENABLED).toBe("false");
+  });
+  it("requires HTTPS outside local development", () => {
+    expect(() =>
+      parseAuthEnvironment({
+        ...fixture,
+        NEXT_PUBLIC_SITE_URL: "http://public.example.com",
+      }),
+    ).toThrow();
+    expect(
+      parseAuthEnvironment({
+        ...fixture,
+        NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000",
+      }).NEXT_PUBLIC_SITE_URL,
+    ).toBe("http://127.0.0.1:3000");
+  });
   it("disables optional email by default", () => {
     expect(parseServerEnvironment(fixture).EMAIL_ENABLED).toBe("false");
   });

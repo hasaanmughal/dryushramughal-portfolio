@@ -1,5 +1,5 @@
 export async function register() {
-  // Permit a credential-free placeholder. Any attempted integration requires all fields.
+  // Permit a credential-free placeholder; configured auth requires its public keys.
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
