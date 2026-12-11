@@ -1,6 +1,6 @@
 # Doctor Portfolio & Appointment Management
 
-Single-doctor modular monolith. Development is limited to Phases 0 and 1; no real patient use or deployment is authorized.
+Single-doctor modular monolith. Phases 0–2 are implemented locally; hosted staff-auth acceptance remains pending. No real patient use or deployment is authorized. CMS and booking workflows remain later phases.
 
 Read [AGENTS.md](AGENTS.md) before changes and [project status](docs/PROJECT_STATUS.md) before resuming.
 
@@ -21,6 +21,8 @@ npm run check:worker-size
 ```
 
 Copy `.env.example` to `.env.local` only when integrations are needed. Never commit credentials. The placeholder builds without credentials; integrated execution requires validated configuration.
+
+Staff pages: `/admin/login`, `/admin/accept-invite` and protected `/admin`. Staff login requires only the Supabase URL/publishable key and exact site origin. Public signup is unavailable. Trusted operator invitations use `npm run staff:invite` with a local service-role key; see [staff setup and security](docs/AUTH.md) before running it. No automatic invitation email or paid sender is required.
 
 Use feature branches and independently useful Conventional Commits. Commit each completed meaningful change, stage explicit paths and push to the configured origin, https://github.com/hasaanmughal/dryushramughal-portfolio.git, under the owner's standing authorization. Preserve all history without squashing. Merging, force pushes, history rewrites and deployment still require separate authorization.
 

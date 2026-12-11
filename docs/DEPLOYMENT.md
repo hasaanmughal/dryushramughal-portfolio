@@ -1,6 +1,6 @@
 # Deployment and operating constraints
 
-No services created, billing activated, credentials supplied or deployments performed. Deployment is Phase 7 and requires owner authorization. Target recurring cost: PKR 0. Use workers.dev HTTPS and Supabase's default project URL. No custom domain, paid APIs, R2 bucket, KV, queues or paid fallback.
+No services created, billing activated, credentials supplied or deployments performed. Deployment is Phase 7 and requires owner authorization. Phase 2 staff-auth implementation is complete locally, with live provider acceptance pending; see [AUTH.md](AUTH.md). Target recurring cost: PKR 0. Use workers.dev HTTPS and Supabase's default project URL. No custom domain, paid APIs, R2 bucket, KV, queues or paid fallback.
 
 ## Compatibility review — 2026-12-11
 
@@ -24,12 +24,18 @@ Requested appointments never expire automatically in this foundation. Before boo
 ## Manual configuration after approval
 
 1. Confirm terms, region/privacy/retention, free accounts and quotas; do not activate billing.
-2. Create Supabase Free project in approved region. Disable public Auth signup; invite-only provisioning and staff roles are Phase 2. Do not expose private schema through PostgREST.
+2. Create Supabase Free project in approved region. Disable public Auth signup, anonymous sign-ins and unused providers; follow AUTH.md for trusted operator invitations, current staff roles and deactivation. No SMTP/email service is needed for operator-generated invite links. Do not expose private schema through PostgREST.
 3. Apply ordered migrations using trusted operator tooling to a disposable staging database first. Never run synthetic seed on production. Generate database TypeScript types against the migrated Supabase instance before feature data access is added.
-4. Configure secrets outside chat and Git: `.env.local` locally; hosting secret management in production. Public build variables need to be available during build. Never place service-role or Turnstile secrets under NEXT_PUBLIC. `.dev.vars` is ignored for local Worker preview. No placeholder secrets are created.
+4. Configure secrets outside chat and Git: `.env.local` locally; hosting secret management in production. Staff runtime requires Supabase URL/publishable key and exact site origin, with HTTPS outside localhost. The service key is needed only by trusted operator/privileged integrations; Turnstile/Resend are not login dependencies. Public build variables need to be available during build. Never place service-role or Turnstile secrets under NEXT_PUBLIC. `.dev.vars` is ignored for local Worker preview. No real credentials are created or printed.
 5. Obtain Turnstile keys for approved hostnames when guest forms are implemented. Keep EMAIL_ENABLED=false without an existing verified sender/domain. Keep logs and analytics free of contacts, tokens and messages.
 6. Run all checks plus `npm run build:worker` and `npm run check:worker-size`. The latter enforces the conservative 3 MiB budget and fails if size cannot be parsed. Baseline dry run measured 875.79 KiB gzip; local Worker preview returned HTTP 200 with the placeholder. Confirm size again as features are added; production CPU and quota behavior remain unverified. OpenNext recommends Linux/WSL for Windows build issues; CI uses Linux. Preview (`npm run preview:worker`) is local, deployment needs separate explicit authorization.
 7. Upload/media policies are Phase 3: public professional assets only, MIME/size limits and doctor-only writes. No bucket is provisioned in this foundation.
+
+## Phase 2 Worker checks and release gate
+
+The Phase 2 generated bundle is 1305.41 KiB gzip, within the conservative 3072 KiB limit. Local Wrangler preview with synthetic public config returned public/login 200, anonymous /admin redirect to /admin/login, session API 401, cross-origin login 403 and invalid login body 400. Preview was stopped after verification; no resources were provisioned. These checks did not contact a live Auth project.
+
+The adapter emits an experimental Node Proxy/middleware warning. Keep this as an explicit release risk: repeat session refresh, cookie persistence/cache headers, logout, role revocation and both role checks in the real Worker preview/staging environment with approved synthetic staff accounts. Do not claim deployment acceptance from local unauthenticated checks alone. Public signup-disabled behavior, Auth rate limits, actual invitation expiry/single use, Windows invitation-file ACLs and provider recovery procedures remain hosted/operator acceptance items. No architecture substitution or paid fallback is authorized.
 
 ## Backup and recovery before live use
 

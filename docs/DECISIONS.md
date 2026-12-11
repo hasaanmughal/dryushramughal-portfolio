@@ -48,3 +48,24 @@ Context: pushes failed because the local repository was SHA-1, while GitHub's ca
 Decision: owner explicitly approved converting a separate copy and publishing all preserved commits. Use Git fast-export/fast-import into SHA-256, verify every message, author/committer identity and timestamp, parent sequence and every committed file's bytes, and retain the original SHA-1 repository locally. Activate the converted repository for future normal pushes. New hashes are required by the different object format; record original IDs as historical references.
 Alternatives: create a different SHA-1 GitHub repository or leave the work local; neither fulfills the requested destination. Do not flatten the history into a single commit.
 Consequences: all meaningful contributions are preserved with new SHA-256 IDs. Backup/conversion directories stay ignored; no force push, remote deletion, fabricated timestamps or unrelated history rewrite is authorized.
+
+## 2026-12-11 — Phase 2 staff access and credential boundary
+
+Context: owner authorized Phase 2; there is no provisioned Supabase project, and SMTP/domain is unavailable.
+Decision: implement server-only password login, invitation acceptance, local-session logout, protected placeholder pages and a staff-session API. Use Auth getUser plus a fresh current RLS staff query; allow active doctor/receptionist, with explicit doctor-only guard. Do not trust user metadata, session payload roles or UI visibility. Defer live setup to owner-approved region/terms selection and use synthetic provider/DB fixtures for tests.
+Alternatives: client-only guards or trusting a cached role allow unauthorized/stale access. Building CMS/scheduling is outside this phase.
+Consequences: application auth is implemented but live Auth acceptance remains pending. A narrow checked StaffDatabase projection types current staff reads until full schema generation is available; it is not represented as generated schema output. No new migration is needed because Phase 1 already supplies staff roles/RLS.
+
+## 2026-12-11 — Server-only cookie sessions and adapter caveat
+
+Context: Server Components cannot persist refreshed cookies, and Cloudflare must not cache authenticated responses.
+Decision: per-request @supabase/ssr clients, HttpOnly host-only HTTPS/SameSite=Lax cookies, exact-Origin mutations and 8 KiB JSON bounds. Next Proxy maintains refresh cookies before render; layouts/pages/APIs independently enforce roles. Use no-store and private response headers on auth/private paths; fixed redirects only. Refactor env requirements so login does not require service-role, Turnstile or email keys.
+Alternatives: browser-token storage increases exposure; in-memory Worker rate limiting is ineffective. Supabase's persistent Auth limits are retained and provider 429s preserved.
+Consequences: 8-hour browser cookie lifetime is renewed on refresh, not an absolute provider session limit. OpenNext warns Node Proxy support is experimental; local generated Worker smoke checks passed, but hosted refresh/acceptance is still a release gate. Architecture remains Next/OpenNext/Cloudflare/Supabase, with no paid components.
+
+## 2026-12-11 — Operator invitations without outbound email
+
+Context: staff must be invite-only without a mandatory verified email sender or public role-assignment endpoint.
+Decision: trusted local admin.generateLink command inserts the operator-selected staff role and writes a fragment invitation into an ignored restricted directory; owner manually shares it privately. The browser removes the fragment from history and POSTs it with a new password for invite verification and current-role checks. No invitation is actually generated during development. Disable signup in provider settings before real use; no signup API is implemented.
+Alternatives: inviteUserByEmail/SMTP adds delivery/domain prerequisites; exposing service-role invitation creation publicly broadens attack surface unnecessarily.
+Consequences: Auth user creation and staff insertion are not atomic. Failed/consumed invitations and password recovery require a trusted operator; no public password-reset flow is claimed. Document inspection/recovery/deactivation and verify live behavior before acceptance. Provider payloads and invitation URLs are never printed in logs.

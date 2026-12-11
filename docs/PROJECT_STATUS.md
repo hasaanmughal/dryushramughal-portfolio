@@ -1,14 +1,43 @@
 # Project status
 
-Date: 2026-12-11 (Asia/Karachi). Phase 0 complete. Phase 1 foundation complete; hosted integration checks remain blocked. No Phase 2–7 functionality implemented.
+Date: 2026-12-11 (Asia/Karachi). Phases 0–1 complete; Phase 2 implementation complete locally with hosted/operator acceptance pending. No Phase 3–7 workflows implemented. Current branch: feature/staff-auth, pushed without merging into main.
+
+## Phase 2 report — 2026-12-11
+
+- Implemented server-only Supabase password login, verified invitation acceptance/password setup, current-session logout, cookie refresh in Next Proxy, current active-staff checks and doctor/receptionist guards. Unconfigured/provider-failure paths fail closed. No patient workflows, public signup, role-assignment API or final visual design were added.
+- Pages: /admin/login, /admin/accept-invite, /admin/access-denied, protected /admin and doctor-only /admin/access. APIs: POST /api/v1/auth/login, /accept-invite and /logout; GET /api/v1/admin/session. Layout/page/API guards are independent of Proxy and UI visibility.
+- Security: HttpOnly host-only Secure-on-HTTPS/SameSite=Lax cookies; no browser Supabase/localStorage token handling; exact configured Origin checks; bounded strict JSON; safe error messages; private/no-store/no-referrer/noindex headers; current-role lookup through RLS on every protected request; provider rate limits and 429 handling. Login no longer depends on service-role/Turnstile/email secrets.
+- Invite-only setup: trusted local operator command uses admin.generateLink and inserts the chosen staff role; a restricted ignored invitation file contains a fragment link, which the owner shares manually. No email/domain dependency. Script syntax was checked; it was not run against a provider, and OS ACL behavior still needs manual acceptance. Auth/database provisioning spans services and is not atomic; failure/recovery is documented in AUTH.md.
+- Files: src/features/auth domain/gateway/handlers/session/page helpers/components; src/lib/supabase/session.ts; src/lib/security/auth-http.ts; src/proxy.ts; src/types/database.ts; staff pages and /api/v1 routes; scripts/invite-staff.mjs; auth unit/integration/browser tests; env/startup configuration; .gitignore, package.json, README and architecture/API/Auth/deployment/decision/status documentation. No new dependencies or SQL migrations were needed.
+- Checks executed: 50 Vitest unit/integration tests passed; 4 Playwright browser tests passed; lint, route generation/typecheck, formatting, whitespace checks and production Next/OpenNext builds passed. Operator script passed node --check. Worker dry run is 1305.41 KiB gzip (<3072 KiB enforced budget).
+- Runtime validation: generated Worker preview with synthetic public configuration returned / and /admin/login 200, anonymous /admin → /admin/login 307, session API 401, cross-site login 403 and invalid same-origin login body 400, with private cache headers. Preview was stopped. No real Supabase Auth request or provisioning was performed. These checks do not verify live successful login/refresh/invitation expiry.
+- Git: standing authorization used for normal pushes to origin/feature/staff-auth. No squash, merge, force push, deployment or billing change. Existing main/foundation history is preserved; remote CI execution has not been observed.
+
+| SHA-256 short hash | Phase 2 subject                                                     |
+| ------------------ | ------------------------------------------------------------------- |
+| 1721a18            | refactor(config): separate staff auth from optional integrations    |
+| e3e58fa            | feat(auth): enforce active staff roles and invitation lifecycle     |
+| 8db896d            | feat(security): validate auth origins and bound request bodies      |
+| fdbd7b6            | feat(auth): maintain server-only Supabase cookie sessions           |
+| abca4d6            | feat(api): add staff login logout invitation and session routes     |
+| 56fcdb6            | test(auth): cover cookie isolation and protected HTTP adapters      |
+| 597e233            | feat(admin): add staff sign-in and role-protected placeholder pages |
+| 2aa28a3            | feat(auth): add trusted email-independent staff invitation setup    |
+| 66112f4            | test(auth): exercise protected pages and invitation browser flow    |
+
+The phase handoff documentation commit follows this table; use git log for its hash. Original Phase 0–1 SHA-1 references below are historical; the active/published repository uses SHA-256.
+
+Required manual acceptance before real staff use: approve Supabase account terms/free tier and region, apply migrations, disable public signup/anonymous/unused providers, configure actual keys privately, provision synthetic staff through the trusted script, and verify real login, invitation single use/expiry, cookie refresh, logout, deactivation, role restrictions and provider throttling. No patient use until privacy/retention/data-location approval. Full generated Supabase schema types remain pending; auth currently uses a narrow typed projection with runtime validation.
+
+Compatibility risk: OpenNext warns Node Proxy/middleware support is experimental and not officially maintained. Local Worker checks pass, but hosted authenticated-refresh checks remain a release gate. No architecture substitution was made. Next recommended work is manual Phase 2 acceptance, then Phase 3 public content/CMS **only on owner instruction**.
 
 ## Publication update — 2026-12-11
 
 Owner now authorizes normal future pushes without repeated confirmation, and commits for each completed meaningful change. Origin is configured to the supplied GitHub repository. Initial remote inspection showed an unborn main branch and SHA-256 object format; the local repository used SHA-1. Two push attempts failed before any refs were created because Git cannot transfer between these formats.
 
-Owner explicitly approved converting a separate copy and publishing the full preserved history. Conversion preserves commit sequence, trees, messages, authors and timestamps while necessarily changing object IDs. Original SHA-1 history is retained in ignored .git-sha1-backup; the temporary conversion repository is ignored as .git-sha256-stage. The existing ten implementation commits plus this workflow/status update will be published to initial main and feature/foundation, without squash or force push. Verify final remote tips against local HEAD after publication; this report is committed before that final action. Historical reports and short hashes below describe the original SHA-1 history; use current git log for converted IDs.
+Owner explicitly approved converting a separate copy and publishing the full preserved history. Conversion preserves commit sequence, trees, messages, authors and timestamps while necessarily changing object IDs. Original SHA-1 history is retained in ignored .git-sha1-backup; the temporary conversion repository is ignored as .git-sha256-stage. The initial eleven-commit history was published and verified on main and feature/foundation at 6129ab4 (SHA-256), without squash or force push. Historical reports and short hashes below describe the original SHA-1 history; use current git log for converted IDs.
 
-No application changes in this session. Validation: whitespace/format checks and exact history-content comparison during conversion; application tests from the preceding phase reports remain the last executed app checks. No hosted infrastructure, deployment or later-phase implementation is authorized by this push instruction.
+That publication-only session changed no application code and verified whitespace/format and exact history content during conversion. Subsequent Phase 2 implementation/checks are reported above. No hosted infrastructure or deployment was authorized by the push instruction.
 
 ## Phase 0 report
 
@@ -48,9 +77,9 @@ Original SHA-1 implementation history is listed below; publication converts thes
 
 ## Pending and blockers
 
-1. Next recommended implementation: Phase 2 invite-only authentication/session/authorization, **only when instructed**. Do not add CMS, booking or guest forms prematurely. Before feature database access, generate types against a fully migrated Supabase environment.
+1. Phase 2 is now implemented locally; complete its manual/hosted acceptance above. Phase 3 content/CMS requires a new owner instruction. Do not add booking or guest forms prematurely. Generate full types against a migrated Supabase environment before Phase 3 feature data access.
 2. Provisioning/deployment requires owner authorization, confirmed commercial-use eligibility, free-tier quota checks and provider terms review for the actual account. No paid service or billing is enabled. Documentation links and conflicting Worker-size limits are recorded in DEPLOYMENT.md.
 3. Real patient use requires approved privacy obligations, Supabase region/data transfers, retention/deletion and staff access. Synthetic use only until then. No clinical records allowed.
 4. Before Phase 4 launch: transactional availability/duration checks, state transitions/events, atomic rescheduling, full idempotent retry handling, bounded abuse controls, Turnstile, multi-connection concurrency tests and an owner-approved stale-request expiry policy. The exclusion constraint alone is not a complete booking workflow.
 5. Before launch: manual encrypted backup/restore validation and provider outage/quota recovery. No automated free backup assumed. Email disabled pending an existing verified sender/domain and fresh terms/limits verification; no paid fallback.
-6. Production Worker CPU/performance, hosted smoke tests and GitHub CI execution remain unverified. Local OpenNext warns about Windows support and generated-code nullish-coalescing optimization; build and local preview succeeded. Use Linux CI/WSL for future adapter failures.
+6. Production Worker CPU/performance, hosted authenticated smoke tests and GitHub CI execution remain unverified. Local OpenNext warns about experimental Node Proxy support, Windows support and generated-code nullish-coalescing optimization; build and local preview succeeded. Use Linux CI/WSL for future adapter failures. Keep authenticated refresh as a release gate.
