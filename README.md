@@ -1,8 +1,10 @@
 # Doctor Portfolio & Appointment Management
 
-Single-doctor modular monolith. Phases 0–2 are implemented locally; hosted staff-auth acceptance remains pending. No real patient use or deployment is authorized. CMS and booking workflows remain later phases.
+Single-doctor modular monolith. Phases 0–3 provide the foundation, invite-only staff access and public content/CMS. No real patient use or deployment is authorized. Booking remains Phase 4.
 
 Read [AGENTS.md](AGENTS.md) before changes and [project status](docs/PROJECT_STATUS.md) before resuming.
+
+Doctors manage profile, qualifications, experience, clinics, services/fees, articles, publications, testimonials and public professional images at `/admin/content` and `/admin/media`. Public pages display eligible published entries only. Read the [CMS guide](docs/CMS.md) for migration status, editing, media restrictions and manual verification. Visual design remains deliberately unfinished.
 
 ## Local workflow
 

@@ -1,5 +1,43 @@
 # Project status
 
+## Current handoff — Phase 3 complete, 2026-12-12
+
+Branch: `feature/public-content-cms`, based on `feature/supabase-setup`; no main merge or deployment. Owner authorized Phase 3 and normal pushes. Phases 0–3 are implemented; Phase 4 requires the next owner instruction. Historical reports below are retained as dated evidence, not current blockers where superseded by this handoff.
+
+Implemented profile, qualifications, experience, clinics, services/whole-PKR fees, articles, publications, consented/moderated testimonials and professional-image CRUD. Minimal doctor-only admin pages live at `/admin/content` and `/admin/media`. Public portfolio/section/article pages expose eligible published records through anonymous RLS. Staff edits require current doctor authorization, Origin checks, strict bounded input, and updated-at revisions; content audits are atomic. Media is immediately public and capped to JPEG/PNG/WebP <=5 MiB, with documented signature-check and cross-service transaction limitations. No owner design, credentials or testimonials were invented; final design remains separate.
+
+Files: two incremental SQL migrations; database type generator and synthetic PostgreSQL helper; profile/clinic/content schemas; server-only repository/handlers; public/admin Route Handlers and functional pages; media components/policies; local and hosted tests; isolated-build tooling; README and architecture/API/CMS/decision/deployment documentation. No new production dependency or paid infrastructure.
+
+Validation executed: 85 Vitest unit/integration tests passed; lint, route generation/typecheck, formatting and whitespace checks passed; isolated Next production build passed; six offline Playwright checks passed with one intentionally skipped hosted test. The separate opt-in hosted browser test passed service create/edit/delete, including fee zero. Hosted API/Storage acceptance passed 30 checks and removed both temporary accounts, all eight tracked records and the test image. Eight anonymous zero-row content column checks passed. No owner account/content was modified. Audit metadata remains intentionally append-only. Earlier browser attempts failed because the Next development overlay intercepted the submit button; the test now hides only that tooling. Earlier offline setup loaded local credentials because PowerShell removed empty variables; the Node wrapper now supplies explicit empty values and final rerun passed.
+
+OpenNext build passed; Wrangler deployment dry run measured **1358.43 KiB gzip**, below the conservative 3072 KiB budget. No remote application deployment or live Worker refresh/CPU acceptance is claimed. Adapter Windows/experimental Node Proxy warnings remain release risks. GitHub CI has not been claimed to run.
+
+Manual setup: owner confirmed both new CMS migrations ran successfully in SQL Editor. Do not rerun old migrations. Existing local auth configuration suffices; no new secrets are needed for web CMS. Owner can now enter verified professional facts, upload approved public images and choose what to publish. Confirm clinic timezone before scheduling. Migration ledger reconciliation remains necessary before a future CLI database push.
+
+Pending: Phase 4 availability/booking transactions, idempotency, cross-clinic concurrency, admin workflows/history and stale-request expiry policy; Phase 5 inquiries/optional notifications; Phase 6 SEO/security/performance; Phase 7 deployment/acceptance. Real patient use remains blocked by unresolved region/privacy/retention/provider suitability and backup/restore approval. No clinical records may be collected. Terms/free-tier and runtime gates must be refreshed before deployment; no billing was activated.
+
+Architecture: retained Next/OpenNext/Supabase modular monolith. Deliberate tooling deviation: generate SDK application types from locally executed migrations and verify hosted column selections rather than request a management token for full hosted introspection. This is not a drift audit; generated relationships are absent because no joined SDK queries are used. Plain text avoids introducing unsafe rich HTML. Media audit/Storage non-atomic behavior and photo-reference races are explicit in CMS.md and DECISIONS.md.
+
+| Commit  | Subject                                                               |
+| ------- | --------------------------------------------------------------------- |
+| 9910680 | feat(db): audit doctor content mutations atomically                   |
+| bf0be98 | feat(db): protect public professional media with doctor-only policies |
+| df17f1a | build(db): generate application types from migrated PostgreSQL        |
+| e1afea4 | feat(profile): validate professional profile and credentials          |
+| dced730 | feat(content): validate clinics and integer PKR service fees          |
+| 9bc1dbe | feat(content): validate articles publications and testimonial consent |
+| 7e313cb | feat(content): bound CMS resources revisions and image formats        |
+| 49c02f9 | feat(cms): add authorized CRUD and published content APIs             |
+| 0fa573a | feat(admin): add functional content editing and publication forms     |
+| 5e8d88a | feat(portfolio): render published professional content and articles   |
+| 1941ff6 | feat(media): manage approved public professional images               |
+| ac5b786 | test: isolate credential-free production browser validation           |
+| 6344656 | test(cms): verify hosted policies storage and browser editing         |
+
+The documentation handoff commit follows this table; obtain its hash and verified remote branch tip with git log/ls-remote. Next action: owner reviews functional CMS and provides Phase 4/design instructions. Do not start Phase 4 automatically or merge these feature branches without authorization.
+
+## Historical phase reports
+
 ## Live Phase 2 acceptance — 2026-12-12
 
 Owner confirms doctor invitation acceptance, logout and password re-login, and removal of the used invitation file. Owner authorized proceeding with the remaining role/refresh checks. Added a manual `test:auth:hosted -- --synthetic` command that uses the existing running local app and hosted Supabase with four temporary synthetic accounts; it never changes the real doctor account or sends email.
@@ -121,7 +159,7 @@ Original SHA-1 implementation history is listed below; publication converts thes
 
 ## Pending and blockers
 
-1. Phase 2 is now implemented locally; complete its manual/hosted acceptance above. Phase 3 content/CMS requires a new owner instruction. Do not add booking or guest forms prematurely. Generate full types against a migrated Supabase environment before Phase 3 feature data access.
+1. Phases 2–3 are now implemented and hosted synthetic acceptance is recorded in the current handoff. Phase 4 still requires owner instruction. Do not add guest booking/inquiry forms prematurely; review hosted schema drift before deployment.
 2. Provisioning/deployment requires owner authorization, confirmed commercial-use eligibility, free-tier quota checks and provider terms review for the actual account. No paid service or billing is enabled. Documentation links and conflicting Worker-size limits are recorded in DEPLOYMENT.md.
 3. Real patient use requires approved privacy obligations, Supabase region/data transfers, retention/deletion and staff access. Synthetic use only until then. No clinical records allowed.
 4. Before Phase 4 launch: transactional availability/duration checks, state transitions/events, atomic rescheduling, full idempotent retry handling, bounded abuse controls, Turnstile, multi-connection concurrency tests and an owner-approved stale-request expiry policy. The exclusion constraint alone is not a complete booking workflow.

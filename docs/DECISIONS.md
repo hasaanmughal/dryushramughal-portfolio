@@ -1,5 +1,24 @@
 # Decisions
 
+## 2026-12-12 — Phase 3 shared CMS and public visibility
+
+Context: owner authorized Phase 3, retained design control and requested independently meaningful commits. Eight resources need similar CRUD without eight duplicate stacks.
+Decision: allowlisted schema-driven forms/handlers over a server-only typed repository; keep profile/clinic domain schemas separate. Require current active doctor JWT/RLS and exact Origin for every mutation. Use full PUT plus updated_at compare-and-swap; return conflicts rather than overwrite concurrent edits. Public reads always use anonymous no-store clients, enforcing eligibility in SQL and application filters. Keep text escaped rather than introduce rich HTML sanitization dependencies.
+Alternatives: duplicated endpoint engines increase maintenance; service-role CMS bypasses policy defense; staff-session public reads can expose drafts. None is needed for this low-traffic application.
+Consequences: minimal shared forms now cover all Phase 3 resources, without visual theme or later booking work. Search fields are stored but SEO rendering remains Phase 6. Profile deletion cascades to child credentials/experience and requires a clear UI warning. No production dependency, paid service or infrastructure expansion.
+
+## 2026-12-12 — Audited content and public professional media
+
+Context: CMS changes need safe audit metadata and images need explicit public/private boundaries. Owner confirmed both new SQL migrations ran successfully.
+Decision: transactional content audit triggers and a schema readiness RPC; public capped professional-assets bucket with active-doctor object policies. Server validates size, MIME/signature and explicit public-use confirmation, then assigns random names with no overwrite. Protect the currently selected profile photo from ordinary deletion.
+Consequences: images become publicly retrievable immediately, even on draft profiles. Do not upload private/patient assets. Basic signature checking does not decode images, strip metadata or provide malware scanning. Storage and audit writes span services: upload audit failure attempts rollback; deletion audit failure reports partial completion. Concurrent reference changes can leave a broken photo; this limitation is documented rather than claiming a distributed transaction. No private evidence or content payloads are stored in audits.
+
+## 2026-12-12 — Repeatable types and isolated acceptance
+
+Context: hosted PostgREST OpenAPI access returned 401, and no Supabase management credentials were requested. Local credentials and owner-applied migrations support synthetic functional acceptance. PowerShell empty environment assignments remove keys, allowing dotenv to reload live values; the local Next overlay also intercepted a browser click.
+Decision: generate application types from actual local migrated PostgreSQL catalogs, cross-check eight hosted column selections with zero-row anonymous queries, and document that this is not full hosted introspection. Add explicit opt-in hosted checks with tracked disposable fixtures; keep them out of CI. Use an isolated Next build directory and a Node wrapper passing genuinely empty environment values for offline browser checks. Hide only the development portal inside the live browser test.
+Consequences: 30 hosted API/Storage checks and live form create/edit/delete pass with cleanup; six offline browser checks and 85 local tests pass. No owner account/content is edited. Audit metadata remains by design. Relationships are not generated, and migration-ledger reconciliation, hosted drift review, deployed Worker sessions and privacy/region/retention remain release work. No architecture change or paid tooling.
+
 ## 2026-12-11 — Scope and source control
 
 Context: local folder contained only owner-supplied AGENTS.md; remote inspection returned no refs.

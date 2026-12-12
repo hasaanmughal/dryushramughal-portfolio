@@ -1,5 +1,13 @@
 # Deployment and operating constraints
 
+## Phase 3 update — 2026-12-12
+
+Owner confirmed one-time SQL Editor execution of `202612120002_cms_audit.sql` and `202612120003_professional_media.sql`. The latter creates a public professional-assets bucket within existing Supabase Free storage: JPEG/PNG/WebP, 5 MiB/object, doctor-only object management. Do not enable paid image transformations or billing. Uploaded bytes/egress consume existing quotas; delete unused professional assets deliberately and monitor the dashboard. This is not a private medical-media service. See CMS.md for immediate public visibility, signature-check limitations, reference races and audit failure recovery.
+
+Hosted synthetic acceptance passed 30 API/Storage checks with complete tracked fixture cleanup; the separate live CMS browser check passed create/edit/delete and fee-zero preservation. Full generated application types now come from local migrated PostgreSQL, with eight hosted zero-row column checks; replace the earlier pending-type instruction below with this implemented workflow, while retaining drift review and CLI migration-ledger reconciliation before deployment. Staff invitation/login/refresh acceptance is recorded in AUTH.md. Historical foundation-only statements below do not describe the current CMS bucket.
+
+Phase 3 Next production and OpenNext builds pass; compressed dry-run Worker size is 1358.43 KiB against the conservative 3072 KiB budget. No deployment occurred. The adapter still warns about Windows and experimental Node Proxy support; authenticated deployed-Worker refresh/runtime/CPU acceptance remains required. No new production dependencies, account plans, billing, hosting bindings or paid services were added. Region, commercial/privacy/retention and backup/restore gates remain unresolved; public professional content testing does not approve patient use.
+
 Owner reports a new empty Supabase Free project at bxjwtpocjikxebvmymkw.supabase.co; region is not recorded, and no agent SQL execution or credential configuration has occurred. No application hosting, billing activation or deployment was performed. Deployment is Phase 7 and requires owner authorization. Phase 2 staff-auth implementation is complete locally, with live provider acceptance pending; see [AUTH.md](AUTH.md). Follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md) for the owner-selected SQL Editor setup. Target recurring cost: PKR 0. Use workers.dev HTTPS and Supabase's default project URL. No custom domain, paid APIs, R2 bucket, KV, queues or paid fallback.
 
 ## Compatibility review — 2026-12-11
