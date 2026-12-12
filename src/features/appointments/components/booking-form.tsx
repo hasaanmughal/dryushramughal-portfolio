@@ -204,6 +204,7 @@ export function BookingForm({
               token={token}
               onChallengeUsed={resetChallenge}
               onVerified={setVerifiedEmail}
+              verified={verifiedEmail !== null}
             />
           )}
         </div>
