@@ -75,6 +75,79 @@ beforeEach(() => db.exec("begin"));
 afterEach(() => db.exec("rollback"));
 afterAll(() => db.close());
 describe("transactional scheduling", () => {
+  it("expires requested capacity at 24h and records a system event once", async () => {
+    await role("authenticated", doctor);
+    await book(input());
+    await db.exec("reset role");
+    await db.exec(
+      "update public.appointments set created_at=now()-interval '24 hours'",
+    );
+    await role("authenticated", doctor);
+    const first = await db.query<{ expired: number }>(
+      "select public.expire_appointment_requests() as expired",
+    );
+    expect(first.rows[0].expired).toBe(1);
+    expect(
+      (
+        await db.query<{ status: string }>(
+          "select status from public.appointments",
+        )
+      ).rows[0].status,
+    ).toBe("cancelled");
+    expect(
+      (
+        await db.query<{ actor_id: string | null }>(
+          "select actor_id from public.appointment_events where event_type='expired'",
+        )
+      ).rows,
+    ).toEqual([{ actor_id: null }]);
+    expect(
+      (
+        await db.query<{ expired: number }>(
+          "select public.expire_appointment_requests() as expired",
+        )
+      ).rows[0].expired,
+    ).toBe(0);
+  });
+  it("preserves requests younger than 24h and confirmed appointments", async () => {
+    await role("authenticated", doctor);
+    await book(input());
+    await book({
+      ...input(b),
+      starts_at: new Date(Date.parse(start) + 1800000).toISOString(),
+      walk_in: true,
+    });
+    await db.exec("reset role");
+    await db.exec(
+      "update public.appointments set created_at=case when status='confirmed' then now()-interval '48 hours' else now()-interval '23 hours' end",
+    );
+    await role("authenticated", doctor);
+    expect(
+      (
+        await db.query<{ expired: number }>(
+          "select public.expire_appointment_requests() as expired",
+        )
+      ).rows[0].expired,
+    ).toBe(0);
+  });
+  it("availability access releases expired reservations before generating slots", async () => {
+    await role("authenticated", doctor);
+    await book(input());
+    await db.exec("reset role");
+    await db.exec(
+      "update public.appointments set created_at=now()-interval '25 hours'",
+    );
+    await role("anon");
+    const result = await db.query<{ data: { slots: unknown[] } }>(
+      "select public.available_slots($1,$2,$3) as data",
+      [a, s, date],
+    );
+    expect(result.rows[0].data.slots).toHaveLength(6);
+    await rejects(
+      () => db.query("select public.expire_appointment_requests()"),
+      /permission denied/,
+    );
+  });
   it("keeps the database write gate closed independently of the application", async () => {
     await db.exec("update private.scheduling_settings set enabled=false");
     await role("service_role");

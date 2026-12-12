@@ -3,6 +3,7 @@ begin read only;
 do $$
 begin
  if to_regclass('private.scheduling_settings') is null or to_regclass('private.booking_receipts') is null then raise exception 'Scheduling schema missing'; end if;
+ if to_regprocedure('public.expire_appointment_requests()') is null then raise exception '24h expiry migration missing'; end if;
  if not has_function_privilege('anon','public.available_slots(uuid,uuid,date)','execute') then raise exception 'Availability grant missing'; end if;
  if has_function_privilege('anon','public.book_appointment(jsonb)','execute') then raise exception 'Anonymous booking RPC bypass'; end if;
  if has_function_privilege('anon','public.consume_booking_limit(text)','execute') then raise exception 'Anonymous limiter bypass'; end if;

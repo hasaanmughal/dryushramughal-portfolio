@@ -562,6 +562,10 @@ export type Database = {
       };
       cms_schema_version: { Args: Record<string, never>; Returns: number };
       consume_booking_limit: { Args: { p_key: string }; Returns: boolean };
+      expire_appointment_requests: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
       record_media_event: {
         Args: { action: string; resource_id: string };
         Returns: undefined;
