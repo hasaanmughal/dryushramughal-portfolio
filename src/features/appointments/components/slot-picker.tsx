@@ -72,6 +72,13 @@ export function SlotPicker({
   };
   return (
     <div className="booking-fields">
+      {(!clinics.length || !services.length) && (
+        <p className="field-wide notice" role="status">
+          Booking options are not available yet. The clinic needs to publish a
+          clinic and service and configure its working hours before times can be
+          selected. Please check back later.
+        </p>
+      )}
       <p>
         <label htmlFor="booking-clinic">Clinic</label>
         <select
