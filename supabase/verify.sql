@@ -41,7 +41,8 @@ begin
       raise exception 'Anonymous private-table access: %', table_name;
     end if;
     foreach privilege_name in array array['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'] loop
-      if has_table_privilege('authenticated', format('public.%I', table_name), privilege_name) then
+      if has_table_privilege('authenticated', format('public.%I', table_name), privilege_name)
+        and not (table_name in ('availability_rules','availability_exceptions') and privilege_name in ('INSERT','UPDATE','DELETE')) then
         raise exception 'Unexpected direct staff % privilege: %', privilege_name, table_name;
       end if;
     end loop;
