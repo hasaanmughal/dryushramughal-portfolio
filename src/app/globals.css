@@ -229,17 +229,6 @@ button:not(:disabled):hover {
   color: var(--ink);
   line-height: 1.2;
 }
-.brand-cross {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  font-weight: 400;
-  font-size: 26px;
-  color: var(--teal);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
 .main-nav {
   display: flex;
   align-items: center;
@@ -1604,11 +1593,6 @@ label {
     font-size: 1.15rem;
     gap: 8px;
   }
-  .brand-cross {
-    width: 26px;
-    height: 26px;
-    font-size: 21px;
-  }
   .menu-toggle {
     display: flex;
     background: transparent;
@@ -1674,6 +1658,7 @@ label {
     height: 490px;
   }
   .hero-caption {
+    display: none;
     top: auto;
     bottom: 115px;
     width: 100%;

@@ -17,9 +17,6 @@ export function SiteHeader({ name }: { name: string }) {
   return (
     <header className="site-header">
       <Link className="wordmark" href="/" onClick={() => setOpen(false)}>
-        <span className="brand-cross" aria-hidden="true">
-          +
-        </span>
         {name}
       </Link>
       <button
