@@ -27,3 +27,116 @@
   border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
+
+.caseNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.caseNavigation a {
+  padding: 12px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fbfa;
+}
+.caseNavigation span {
+  display: block;
+  color: var(--teal);
+  font-size: 0.8rem;
+}
+.draft {
+  scroll-margin-top: 40px;
+  background: #f8fbfa;
+}
+.caseHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.caseHeading h3 {
+  margin-top: 12px;
+}
+.caseHeading > span {
+  white-space: nowrap;
+  color: var(--teal);
+  font-size: 0.85rem;
+}
+.thumbnail {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: var(--ice);
+  color: var(--teal);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: left;
+}
+.thumbnail:hover {
+  background: #d5e6e8;
+  color: var(--ink);
+}
+.thumbnail > span {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}
+.gallery .thumbnail img {
+  border: 0;
+  border-radius: 0;
+}
+.viewer {
+  width: min(1100px, 94vw);
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #f8fbfa;
+  color: var(--ink);
+}
+.viewer::backdrop {
+  background: rgb(20 20 20 / 85%);
+}
+.viewerInner {
+  padding: 20px;
+}
+.viewerToolbar,
+.viewerNavigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.viewerToolbar {
+  margin-bottom: 16px;
+}
+.viewerToolbar p {
+  font-size: 0.95rem;
+}
+.fullImage {
+  display: block;
+  width: 100%;
+  height: min(65vh, 720px);
+  object-fit: contain;
+  background: var(--ice);
+  border-radius: 12px;
+}
+.viewerNavigation {
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .viewerInner {
+    padding: 12px;
+  }
+  .viewer button {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+  .caseHeading {
+    align-items: start;
+  }
+}

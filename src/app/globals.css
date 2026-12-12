@@ -3155,3 +3155,49 @@ label {
   font-size: 1.15rem;
   line-height: 1.8;
 }
+
+.case-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.case-preview-card {
+  display: block;
+  min-width: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--blue);
+  color: white;
+}
+.case-preview-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.case-preview-card > div {
+  padding: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.case-preview-card h3 {
+  color: white;
+}
+.case-preview-card span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .case-preview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .case-preview-card > div {
+    padding: 20px;
+  }
+}

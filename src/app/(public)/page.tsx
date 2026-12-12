@@ -1,3 +1,4 @@
+import { caseStudies } from "../../features/content/case-studies";
 import Link from "next/link";
 import Image from "next/image";
 import { doctorDetails } from "../../features/profile/personalization";
@@ -340,6 +341,37 @@ export default async function HomePage() {
             </div>
           </section>
         )}
+        <section id="case-studies">
+          <SectionHeading
+            label="A closer look"
+            title="Case studies"
+            href="/case-studies"
+            link="View all case studies"
+          />
+          <div className="case-preview-grid">
+            {caseStudies.map((study) => (
+              <Link
+                className="case-preview-card"
+                href={`/case-studies#case-${study.slug}`}
+                key={study.slug}
+              >
+                <Image
+                  src={study.images[0]}
+                  alt={`${study.title}, case study preview`}
+                  width={600}
+                  height={450}
+                  unoptimized
+                />
+                <div>
+                  <h3>{study.title}</h3>
+                  <span>
+                    {study.images.length} photos <Icon />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
         <section className="faq-section">
           <div>
             <span className="eyebrow">A little more clarity</span>
