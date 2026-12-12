@@ -1,3 +1,7 @@
+# About-section photo ? 2026-12-12
+
+Owner supplied public/images/thepersonbehindthecare img.jpg for the homepage The person behind the care section. Replaced that section placeholder with the supplied photo using existing responsive rounded portrait styling, explicit dimensions and descriptive alt text. Hero, other CMS/profile media and reusable prototype unchanged. No medical claims or database mutation added. Focused typecheck, lint, formatting and whitespace checks passed; no full build or new tests for this static image substitution. Previous 0a8591b push confirmed.
+
 # Mobile caption and navbar cleanup ? 2026-12-12
 
 Owner requested hiding the hero caption on mobile and removing the navbar brand plus icon. Hero caption is hidden at the existing <=760px breakpoint (desktop caption retained); removed brand-cross markup and unused styles. Mobile menu toggle remains functional. No API, database, assets, animation or prototype changes. Focused typecheck, lint, formatting and whitespace checks passed; no new tests/full build for these small reversible presentation changes.

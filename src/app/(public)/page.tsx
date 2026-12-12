@@ -7,7 +7,6 @@ import { Carousel } from "../../components/site/carousel";
 import {
   SectionHeading,
   EmptyState,
-  Portrait,
   ServiceCard,
   FeeCard,
   ArticleCard,
@@ -96,7 +95,15 @@ export default async function HomePage() {
           </p>
         )}
         <section className="about-section" id="about">
-          <Portrait profile={profile} />
+          <div className="portrait has-photo">
+            <Image
+              src="/images/thepersonbehindthecare%20img.jpg"
+              alt="Dr Yushra at work"
+              width={960}
+              height={1280}
+              unoptimized
+            />
+          </div>
           <div className="about-copy">
             <span className="eyebrow">The person behind the care</span>
             <h2>About{name ? ` ${name}` : " your doctor"}</h2>
