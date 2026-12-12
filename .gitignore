@@ -19,3 +19,7 @@ backups/
 .git-sha1-backup/
 .git-sha256-stage/
 .staff-invites/
+/.case-study-drafts/
+
+# Local case-study import source; not a public site entry point.
+/index.html

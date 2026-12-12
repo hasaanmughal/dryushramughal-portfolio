@@ -1,8 +1,9 @@
+import { doctorDetails } from "../../features/profile/personalization";
 import { bookingChoices } from "../../features/appointments/choices";
 import { BookingForm } from "../../features/appointments/components/booking-form";
 import type { ContentRecord } from "../../features/content/model";
 import { recordText } from "../../features/content/site-data";
-import { Portrait } from "./sections";
+import Image from "next/image";
 
 export async function HomeBooking({
   profile,
@@ -15,11 +16,23 @@ export async function HomeBooking({
   } catch {
     choices = null;
   }
+  const phone = recordText(profile, "public_phone") || doctorDetails.phone;
+  const phoneHref =
+    recordText(profile, "public_phone") || doctorDetails.phoneHref;
+  const email = recordText(profile, "public_email") || doctorDetails.email;
   const enabled = process.env.APPOINTMENTS_ENABLED === "true";
   return (
     <section id="book" className="home-booking" aria-labelledby="booking-title">
       <div className="home-booking-aside">
-        <Portrait profile={profile} />
+        <div className="portrait has-photo booking-photo">
+          <Image
+            src="/images/bookappointment%20section%20img.jpg?v=2"
+            alt="Dr Yushra preparing the dental light"
+            width={960}
+            height={799}
+            unoptimized
+          />
+        </div>
         <div className="home-booking-details">
           <div>
             <h3>Visit details</h3>
@@ -30,18 +43,14 @@ export async function HomeBooking({
           </div>
           <div>
             <h3>Need a little help?</h3>
-            {recordText(profile, "public_phone") && (
+            {phone && (
               <p>
-                <a href={`tel:${recordText(profile, "public_phone")}`}>
-                  {recordText(profile, "public_phone")}
-                </a>
+                <a href={`tel:${phoneHref}`}>{phone}</a>
               </p>
             )}
-            {recordText(profile, "public_email") && (
+            {email && (
               <p>
-                <a href={`mailto:${recordText(profile, "public_email")}`}>
-                  {recordText(profile, "public_email")}
-                </a>
+                <a href={`mailto:${email}`}>{email}</a>
               </p>
             )}
             <p>

@@ -4,6 +4,22 @@ test("laptop layouts keep navigation and booking within the viewport", async ({
   page,
 }) => {
   await page.goto("/");
+  const animatedTitle = page.locator(".hero-type-text");
+  expect(
+    await animatedTitle.evaluate(
+      (element) => getComputedStyle(element).animationName,
+    ),
+  ).toBe("hero-type-reveal");
+  await animatedTitle.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished),
+    );
+  });
+  expect(
+    await animatedTitle.evaluate(
+      (element) => getComputedStyle(element).clipPath,
+    ),
+  ).toBe("inset(0px 0% 0px 0px)");
   for (const viewport of [
     { width: 1280, height: 800 },
     { width: 1440, height: 900 },
@@ -50,6 +66,15 @@ test("laptop layouts keep navigation and booking within the viewport", async ({
     ),
   ).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await page
+      .locator(".hero-type-text")
+      .evaluate((element) => getComputedStyle(element).animationName),
+  ).toBe("none");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Meet Dr Yushra" }),
+  ).toBeVisible();
+
   expect(
     await page.evaluate(
       () => getComputedStyle(document.documentElement).scrollBehavior,

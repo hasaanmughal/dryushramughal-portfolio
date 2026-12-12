@@ -1,3 +1,73 @@
+# Case-study HTML integration - 2026-12-12
+
+Reviewed owner-added index.html: identical to the private draft HTML and matches all 27 existing JPEGs/order in four manifest groups (6/6/7/8). Continued existing local-preview implementation in /case-studies and its guarded image route; no description or clinical interpretation added. Root import HTML and .case-study-drafts are excluded from Git and Vercel uploads. Added CASE_STUDIES guide and five synthetic gate/path regressions (passed). Public deployment intentionally retains the unpublished case-study state pending recorded clearance; no clinical image files are committed or uploaded. Source-only draft UI/loader/route and ignore rules are in scope for this commit; certificate files remain untouched. Typecheck, targeted ESLint, formatting/whitespace and isolated offline production build passed. No new browser/live clinical-image acceptance or Worker build claimed. Navbar 8722294 push confirmed.
+
+# Navbar name homepage navigation - 2026-12-12
+
+Confirmed Dr Yushra wordmark links to /. Added explicit scroll-to-top when clicked from the homepage, closes mobile menu, and respects reduced-motion preference. Next page navigation retains scroll handling. Targeted ESLint, formatting and whitespace checks passed; no full build/new tests for this small navigation adjustment. Separate ongoing case-study work is preserved and excluded from this commit.
+
+# Full tab name and about-photo favicon - 2026-12-12
+
+Owner revised tab title to Dr Yushra Mughal and requested thepersonbehindthecare img as favicon. Updated root metadata title and both icon links to the existing updated JPG, with correct MIME type and versioned URL. Existing hero and on-page names unchanged. Referenced asset exists; whitespace check passed. No new tests/build/typecheck for metadata-only copy/asset reference change. Owner certificate files remain untracked and untouched.
+
+# Case study intake - 2026-12-12
+
+Staged four image-only case study drafts with the originals grouped by source message. The drafts now appear in the site's Educational case studies section in the loopback preview at `http://127.0.0.1:4312/case-studies`. Edit descriptions in the local `.case-study-drafts/manifest.json` after the owner supplies them. Descriptions, de-identification review, and clearance for public use are pending. The draft folder is excluded from Git and Vercel uploads and sits outside the Next.js public assets directory.
+
+Start the preview from the project folder in PowerShell.
+
+```powershell
+$env:LOCAL_CASE_STUDY_DRAFTS = (Resolve-Path -LiteralPath '.case-study-drafts').Path
+$env:APP_BUILD_DIR = '.next-validation'
+npm run dev -- --webpack --hostname 127.0.0.1 --port 4312
+```
+
+Validated all 27 original JPEGs against attachment counts, filenames, byte sizes, and JPEG signatures. The local page rendered four galleries, and all 27 image URLs returned JPEGs with caching disabled. Cross-site and missing image requests returned 404. A local production build showed the public empty state and returned 404 for draft image requests with the preview setting present. Targeted lint and formatting, TypeScript, and all 141 Vitest tests passed.
+
+# Browser tab title - 2026-12-12
+
+Owner requested browser tab title Dr Yushra. Updated root Next metadata title; favicon and other metadata remain unchanged. Reviewed route metadata declarations and whitespace; no tests/build/typecheck for this static copy change. Untracked certificate images preserved and excluded.
+
+# Public phone update - 2026-12-12
+
+Owner replaced the shared public phone with 03354477844 and international tel target +923354477844. About/contact/booking sections consume this centralized personalization value when no published CMS phone overrides it. No database mutation, OTP sender change or prototype update. Verified former number absent from src and whitespace clean; no tests/build/typecheck for this simple copy edit. Owner certificate files remain untracked and untouched.
+
+# Hero photo favicon - 2026-12-12
+
+Owner requested hero image as favicon. Root Next metadata now points icon/shortcut links to the existing hero PNG with a versioned URL, applying across public/admin pages. Original image reused without alteration, duplication or AI generation. Portrait source remains full resolution; browsers render it at tab-icon size. New untracked certificate/other supplied photos are preserved and excluded. Targeted lint, formatting and whitespace checks passed; no new tests/full build for metadata-only update.
+
+# Professional summary emphasis - 2026-12-12
+
+Bolded owner-selected PPSC-appointed Dental Surgeon (BS-17) and specialization in Prosthodontics phrases in homepage About Dr Yushra and About-page introduction using semantic strong elements and escaped React text. Wording and developing-specialization status retained. Other CMS content unaffected. New untracked certificate images are owner work and excluded from this commit. Targeted lint, formatting and whitespace checks passed; no new tests/full build for this typography change.
+
+# Owner-supplied professional profile copy - 2026-12-12
+
+Added Dr Yushra public introduction, biography, qualifications (FCPS-II explicitly In Training, Prosthodontics), experience, commitment, Lahore location and contact details supplied by owner. Central personalization module supplies empty-CMS fallbacks; published CMS biography/contact/qualification/experience records still take precedence. About page uses supplied headings and about photo; homepage summary and contact/booking contact fallbacks use the same public details. Phone displays local format and links internationally. No invented dates, completed fellowship claim, database writes, Brevo sender change or prototype modification. Static owner copy is intentionally independent of CMS publish/unpublish; remove/update it in personalization.ts to withdraw those fallbacks. Typecheck, targeted ESLint, formatting and whitespace checks passed. No new tests, full build, hosted mutation or deployment verification for this public copy update.
+
+# Updated booking photo ? 2026-12-12
+
+Owner replaced booking-section JPG and explicitly requested no typechecks. Inspected updated asset (960x799), adjusted intrinsic height and versioned image URL to refresh cached copies. Existing placement, alt text and crop retained. No typecheck, tests or build run for this asset replacement; no database, API or prototype changes.
+
+# Booking-section photo ? 2026-12-12
+
+Owner supplied public/images/bookappointment section img.jpg. Inspected and measured 960x1280; connected it beside the homepage booking form with descriptive alt text, explicit dimensions, existing responsive rounded frame and photo-specific crop positioning to retain the doctor in narrow/landscape frames. No image modification, API/booking behavior, database or prototype changes. Typecheck, targeted lint, formatting and whitespace checks passed; no new tests/full build for the image substitution.
+
+# Updated about photo ? 2026-12-12
+
+Owner replaced the about-section JPG. Inspected the updated asset and measured 960x966; adjusted its intrinsic height and versioned the image URL to avoid a stale browser copy. Existing responsive frame and alt text retained. No image manipulation, prototype change or database operation. Focused lint, formatting and whitespace checks passed; no new tests/full build for this asset replacement.
+
+# About-section photo ? 2026-12-12
+
+Owner supplied public/images/thepersonbehindthecare img.jpg for the homepage The person behind the care section. Replaced that section placeholder with the supplied photo using existing responsive rounded portrait styling, explicit dimensions and descriptive alt text. Hero, other CMS/profile media and reusable prototype unchanged. No medical claims or database mutation added. Focused typecheck, lint, formatting and whitespace checks passed; no full build or new tests for this static image substitution. Previous 0a8591b push confirmed.
+
+# Mobile caption and navbar cleanup ? 2026-12-12
+
+Owner requested hiding the hero caption on mobile and removing the navbar brand plus icon. Hero caption is hidden at the existing <=760px breakpoint (desktop caption retained); removed brand-cross markup and unused styles. Mobile menu toggle remains functional. No API, database, assets, animation or prototype changes. Focused typecheck, lint, formatting and whitespace checks passed; no new tests/full build for these small reversible presentation changes.
+
+# Larger hero and typing reveal ? 2026-12-12
+
+Owner requested larger hero type with left-to-right typing. Increased container-relative font size from 15cqi to 16cqi with tighter tracking to retain one-line fit. Added a one-shot 1.6s stepped clip-path reveal after 0.2s; heading has its complete accessible name from initial render and reserves layout space. No JavaScript timers, looping or dependency. Animation runs only for no-preference motion settings, leaving reduced-motion users with full immediate text. Prototype unchanged. Validation: isolated offline production build/type compilation, targeted lint, formatting and whitespace checks passed. Focused browser regression passed (4.7s): animation present/completes fully revealed, no heading/page overflow at laptop widths and 390px, booking anchor behavior and reduced-motion immediate full heading. First animation assertion was adjusted for Chromium computed clip-path serialization; no runtime failure. Existing runner shutdown hang stopped separately after passed assertions. No live sends, database mutation, deployment verification, full suite or native Safari/FPS claim.
+
 # Hero sizing refinement ? 2026-12-12
 
 Owner requested a full-width heading and larger portrait. Hero heading now scales to its actual container width (15cqi, viewport fallback) and stays on one line instead of stopping at the previous desktop size cap. Dedicated portrait class enlarges the supplied image with responsive dimensions and modest image scaling to compensate for its transparent padding. Mobile has separate sizing; existing reduced-motion handling applies. No asset alteration, schema, API or setup changes. Typecheck, targeted ESLint, formatting/whitespace and isolated offline production build passed. Focused browser assertions passed at 1280/1440/1512px and 390px for single-line title bounds, viewport/panel overflow, Book navigation and reduced motion. Initial mobile check exposed portrait intrinsic-width overflow; constrained portrait grid items to available width and reran successfully. Assertions passed in 3.4s; runner shutdown stopped separately after results due to its existing hang. No Safari/native-Mac or FPS claim.

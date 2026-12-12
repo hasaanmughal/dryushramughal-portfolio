@@ -89,3 +89,7 @@ All routes use `/api/v1`. Proposed envelope: `{ "data": ... }` on success; `{ "e
 Exact Zod schemas, status codes and response objects must be committed with each endpoint. Planned safe codes include VALIDATION_ERROR (400), UNAUTHORIZED (401), FORBIDDEN (403), SLOT_UNAVAILABLE / IDEMPOTENCY_CONFLICT (409), RATE_LIMITED (429), SERVICE_UNAVAILABLE (503). Reference UUIDs do not authorize reads or cancellation. Neither appointment nor inquiry rows are anonymously readable.
 
 Phase 4's implemented immutable receipt ledger and transactional validation supersede the original foundation-only unique-key design. Independent-connection hosted acceptance remains required; no production rollout is implied by these local API contracts.
+
+## Local case-study review (not a production API)
+
+GET /api/local-case-studies/:slug/:photo serves only manifest-allowlisted local JPEGs by 1-based photo index in an explicitly opted-in development preview on 127.0.0.1:4312. Other hosts, cross-site contexts, missing opt-in, invalid paths/indices and production return 404. Responses are private/no-store with same-origin resource policy. No public contact, clinical description or upload endpoint is introduced. See CASE_STUDIES.md.

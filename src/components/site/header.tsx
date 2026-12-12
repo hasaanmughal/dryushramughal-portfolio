@@ -16,10 +16,22 @@ export function SiteHeader({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
-      <Link className="wordmark" href="/" onClick={() => setOpen(false)}>
-        <span className="brand-cross" aria-hidden="true">
-          +
-        </span>
+      <Link
+        className="wordmark"
+        href="/"
+        scroll
+        onClick={() => {
+          setOpen(false);
+          if (pathname === "/")
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "instant"
+                : "smooth",
+            });
+        }}
+      >
         {name}
       </Link>
       <button

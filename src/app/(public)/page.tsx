@@ -1,13 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
+import { doctorDetails } from "../../features/profile/personalization";
 import { HomeBooking } from "../../components/site/home-booking";
+import { ProfessionalSummary } from "../../components/site/professional-summary";
 import { siteContent, recordText } from "../../features/content/site-data";
 import { Icon, Pulse } from "../../components/site/icon";
 import { Carousel } from "../../components/site/carousel";
 import {
   SectionHeading,
   EmptyState,
-  Portrait,
   ServiceCard,
   FeeCard,
   ArticleCard,
@@ -31,7 +32,7 @@ export default async function HomePage() {
       ).map((resource) => siteContent(resource)),
     );
   const profile = profiles.items[0] ?? null;
-  const name = recordText(profile, "display_name");
+  const name = recordText(profile, "display_name") || doctorDetails.name;
   const fees = services.items.filter((row) => typeof row.fee_pkr === "number");
   return (
     <main id="main-content">
@@ -41,7 +42,11 @@ export default async function HomePage() {
           <span className="eyebrow hero-eyebrow">
             A place to get to know your doctor
           </span>
-          <h1 className="hero-title">Meet Dr Yushra</h1>
+          <h1 className="hero-title" aria-label="Meet Dr Yushra">
+            <span className="hero-type-text" aria-hidden="true">
+              Meet Dr Yushra
+            </span>
+          </h1>
           <div className="portrait hero-portrait hero-portrait-dr">
             <Image
               src="/images/hero%20img.png"
@@ -92,13 +97,25 @@ export default async function HomePage() {
           </p>
         )}
         <section className="about-section" id="about">
-          <Portrait profile={profile} />
+          <div className="portrait has-photo">
+            <Image
+              src="/images/thepersonbehindthecare%20img.jpg?v=2"
+              alt="Dr Yushra at work"
+              width={960}
+              height={966}
+              unoptimized
+            />
+          </div>
           <div className="about-copy">
             <span className="eyebrow">The person behind the care</span>
             <h2>About{name ? ` ${name}` : " your doctor"}</h2>
             <p className="about-statement">
-              {recordText(profile, "biography").slice(0, 420) ||
-                "A little understanding makes the next step feel easier. Explore professional background, clinic information and published insights, all in one place."}
+              <ProfessionalSummary
+                text={
+                  recordText(profile, "biography").slice(0, 420) ||
+                  doctorDetails.summary
+                }
+              />
             </p>
             <Link className="button" href="/about">
               More about me

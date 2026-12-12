@@ -1,5 +1,9 @@
 # Implemented architecture
 
+Case study drafts (2026-12-12) are read from an ignored local manifest by the existing `/case-studies` page and a same-origin, non-cacheable image route. Both require the opt-in development process bound to `127.0.0.1:4312`. The server validates manifest paths and selects image names from the manifest by case and photo position. Production keeps the public educational case study empty state until approved material is available. Supabase's public media bucket is for approved professional assets. The launch command is in `PROJECT_STATUS.md`.
+
+Owner profile personalization (2026-12-12): src/features/profile/personalization.ts contains explicitly owner-supplied public biography, qualifications/training status and contact/location copy. About sections use these when corresponding published CMS fields/collections are absent; homepage/contact/booking contact blocks share the fallbacks. These static facts are public source content, not private database reads, and persist independently of CMS unpublishing. Withdrawal requires changing/removing the static fallback too. Brevo sender configuration is unchanged.
+
 Laptop navigation fix (2026-12-12): header Book and homepage hero use native fragment anchors to avoid unreliable repeated Next client-router hash scrolling. Smooth scrolling and prefers-reduced-motion remain CSS-controlled; normal page navigation still uses Next Link.
 
 Owner simplification (2026-12-12): removed the booking display-timezone selector. Slot labels and receipts now always use the selected clinic timezone; clinic-local dates and UTC database/API instants are unchanged. This supersedes the earlier display-zone preference described below.
