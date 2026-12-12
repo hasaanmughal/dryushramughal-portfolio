@@ -41,7 +41,11 @@ export default async function HomePage() {
           <span className="eyebrow hero-eyebrow">
             A place to get to know your doctor
           </span>
-          <h1 className="hero-title">Meet Dr Yushra</h1>
+          <h1 className="hero-title" aria-label="Meet Dr Yushra">
+            <span className="hero-type-text" aria-hidden="true">
+              Meet Dr Yushra
+            </span>
+          </h1>
           <div className="portrait hero-portrait hero-portrait-dr">
             <Image
               src="/images/hero%20img.png"

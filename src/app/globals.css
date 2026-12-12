@@ -3072,7 +3072,8 @@ label {
 }
 .hero-title {
   font-size: 13.3vw;
-  font-size: 15cqi;
+  font-size: 16cqi;
+  letter-spacing: -0.1em;
   white-space: nowrap;
 }
 .hero-portrait-dr {
@@ -3117,4 +3118,26 @@ label {
   min-width: 0;
   width: 100%;
   max-width: 100%;
+}
+
+.hero-type-text {
+  display: inline-block;
+  background: linear-gradient(var(--teal) 15%, #5f819080 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(0 0 0 0);
+}
+@keyframes hero-type-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-type-text {
+    animation: hero-type-reveal 1.6s steps(14, end) 0.2s both;
+  }
 }
