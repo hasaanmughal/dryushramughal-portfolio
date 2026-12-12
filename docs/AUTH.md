@@ -1,6 +1,14 @@
 # Staff authentication — Phase 2
 
-No live Supabase project or staff accounts have been created. Use synthetic identities until provider terms, region and privacy gates are approved. This guide describes the implemented flow and the remaining manual acceptance steps.
+A hosted project is configured by the owner. The first operator invitation failed after an Auth account was created, due to missing staff_profiles service-role table grants; recovery is described below. No successful invitation acceptance or authenticated app session has been verified. Patient data remains blocked until provider terms, region and privacy gates are approved.
+
+## Provisioning fix — 2026-12-12
+
+The original schema relied on provider default service-role table grants. Read-only diagnostics found an unconfirmed account and valid admin Auth access, but staff_profiles returned a table-permission 403. No invitation file was saved. Staff row presence cannot be determined from a denied SELECT.
+
+In SQL Editor run only migrations/202612120001_staff_provisioning.sql, then the updated verify.sql. It explicitly grants service_role schema usage plus SELECT/INSERT on staff_profiles; it does not grant staff-profile UPDATE/DELETE or change anonymous/authenticated policies. Keep existing Auth accounts and tables intact. After success, rerun npm run staff:invite for the intended account. If the provider rejects the existing pending account, stop and share only the sanitized stage message; do not delete accounts or silently change roles.
+
+The operator script now preflights table access before generating a link and reports a fixed stage name on failure. It never prints raw provider errors, staff identities, credentials or links. Restricted invitation/backup directories are excluded from lint and formatting; their ACLs are unchanged.
 
 ## Request and authorization flow
 

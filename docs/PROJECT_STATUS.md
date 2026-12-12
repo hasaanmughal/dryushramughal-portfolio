@@ -1,5 +1,15 @@
 # Project status
 
+## Invitation failure recovery — 2026-12-12
+
+Current work remains feature/supabase-setup. Owner reports Auth signup/anonymous settings and local env configured; the first staff invitation failed. Agent read-only SDK diagnostics verified the service credential's admin Auth access and matching project claim, found an unconfirmed requested Auth account, and confirmed staff_profiles returns a table-permission 403. No local invitation file was present. No secret, email, user ID or invite token is recorded here. No invitation or account was created/retried/deleted by the agent.
+
+Fix prepared: incremental 202612120001_staff_provisioning.sql grants service_role public-schema usage and staff_profiles SELECT/INSERT only. Updated verify.sql checks these grants. Operator provisioning now checks table access before generating an invitation and reports sanitized stage names. Regression tests cover provisioning grants, failure order and safe diagnostics. Formatting/linting exclude private invitation/backup directories; restrictive ACLs are unchanged.
+
+Validation: 57 local tests pass. Lint/typecheck, formatting, whitespace and operator script syntax checks were run for this fix; app/browser/Worker builds were not repeated because no application runtime code changed. Initial broad formatter/linter scans failed on the restricted invitation directory. Automatic approval review rejected an owner-level broad formatting retry because it could access bearer links; scoped validation and directory exclusions resolve this without elevated formatting or weakened ACLs.
+
+Required next action: owner runs only the new provisioning-grants migration in SQL Editor and then updated verify.sql. Do not rerun the initial schema migrations or delete the pending account. After success, retry the local operator command and inspect the sanitized stage if it still fails. Hosted grant application, invitation completion, region and full Auth acceptance remain pending; no patient use or deployment approval is implied. Fix commits are recorded in git log, with final handoff hash available after commit.
+
 Date: 2026-12-11 (Asia/Karachi). Phases 0–1 complete; Phase 2 implementation complete locally with hosted/operator acceptance pending. No Phase 3–7 workflows implemented. Current work: owner-guided database setup on feature/supabase-setup, based on feature/staff-auth; no merges into main.
 
 ## Hosted database setup preparation — 2026-12-11

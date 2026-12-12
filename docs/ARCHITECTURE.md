@@ -22,6 +22,8 @@ OpenNext 1.20.20 explicitly warns that Node Proxy/middleware support is experime
 
 Three transactional SQL migrations create 15 UUID-keyed tables with audit timestamps, foreign keys, checks and indexes. Staff IDs reference auth.users; profile singleton is constrained to one doctor. Clinic timezone names are validated against PostgreSQL timezone data. Times are timestamptz; clinic schedules are local times with a default Asia/Karachi timezone pending owner confirmation.
 
+A fourth incremental migration (202612120001_staff_provisioning.sql) explicitly grants trusted service_role SELECT/INSERT on staff_profiles and public-schema usage. The original provider-default assumption failed on the hosted project; RLS bypass and SQL table privileges are separate. Hosted application awaits owner execution of this fix. The invitation script preflights DB access before creating an Auth invitation and emits sanitized stage diagnostics. Tooling excludes the restricted invitation directory instead of weakening file permissions.
+
 supabase/verify.sql is a read-only owner-facing post-migration check for required tables/RLS/policies, private-table privileges and overlap/idempotency constraints. It returns schema status only, not contacts or user rows. Its execution is covered by the existing embedded PostgreSQL tests. It is not a migration runner and does not update the CLI migration ledger. SQL Editor setup is documented in SUPABASE_SETUP.md; the owner supplied the expected success result, while full hosted behavioral verification remains pending.
 
 - Content: staff_profiles, doctor_profile, qualifications, experiences, services, clinics, articles, publications, testimonials.
