@@ -9,8 +9,7 @@ export default async function PublicLayout({
 }: {
   children: ReactNode;
 }) {
-  const name =
-    recordText(await siteProfile(), "display_name") || "Doctor portfolio";
+  const name = recordText(await siteProfile(), "display_name") || "Dr Yushra";
   return (
     <div className="public-site">
       <a className="skip-link" href="#main-content">

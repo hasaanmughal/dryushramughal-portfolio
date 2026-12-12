@@ -1,3 +1,7 @@
+# Dr Yushra hero personalization ? 2026-12-12
+
+Owner supplied public/images/hero img.png in the main client workspace and specified the exact heading Meet Dr Yushra. Hero now uses that local image with descriptive alt text and priority loading; header/footer name fallback is Dr Yushra when no published CMS name exists. Other profile/CMS photos and claims remain unchanged; no database mutation. Reusable Desktop prototype is deliberately unchanged. Updated existing homepage expectation. Typecheck, targeted ESLint, formatting and whitespace checks passed; no full build or live service test needed for this presentation update.
+
 # Reusable prototype export ? 2026-12-12
 
 Owner requested an independent reusable desktop copy for future client personalization. Created Desktop/doctor/clinic prototype (Windows treats slash as a directory separator), from tracked files at c5e7f30. New copy has fresh AGENTS, README, PROTOTYPE_GUIDE, status/decision/deployment/setup docs and commented GitHub skeleton plus environment checklist. It inherits no source remote/history, provider accounts, approvals, credentials, staff invite links, dependencies, builds or database rows. Booking/email template flags remain false. All nine migrations and application/tests are retained. Source application remains unchanged.
