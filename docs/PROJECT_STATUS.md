@@ -1,3 +1,7 @@
+# Navbar name homepage navigation - 2026-12-12
+
+Confirmed Dr Yushra wordmark links to /. Added explicit scroll-to-top when clicked from the homepage, closes mobile menu, and respects reduced-motion preference. Next page navigation retains scroll handling. Targeted ESLint, formatting and whitespace checks passed; no full build/new tests for this small navigation adjustment. Separate ongoing case-study work is preserved and excluded from this commit.
+
 # Full tab name and about-photo favicon - 2026-12-12
 
 Owner revised tab title to Dr Yushra Mughal and requested thepersonbehindthecare img as favicon. Updated root metadata title and both icon links to the existing updated JPG, with correct MIME type and versioned URL. Existing hero and on-page names unchanged. Referenced asset exists; whitespace check passed. No new tests/build/typecheck for metadata-only copy/asset reference change. Owner certificate files remain untracked and untouched.
