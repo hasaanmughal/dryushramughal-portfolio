@@ -114,7 +114,13 @@ try {
     "-w",
     "start",
   ]);
-  assert.equal(result.code, 0, "Local PostgreSQL start failed");
+  if (result.code !== 0) {
+    // This owned, empty cluster has no credentials or application records yet.
+    const log = await readFile(join(directory, "server.log"), "utf8").catch(
+      () => "No local startup log was written.",
+    );
+    throw new Error(`Local PostgreSQL start failed: ${log}`);
+  }
   started = true;
   await sql(syntheticProviderSql);
   for (const file of (await readdir("supabase/migrations"))
@@ -139,13 +145,16 @@ try {
     starts_at: when,
     contact_name: "Synthetic concurrency contact",
     contact_phone: "00000000000",
-    contact_email: null,
+    contact_email: "synthetic@example.com",
     idempotency_key: key,
     walk_in: false,
     challenge_hash: randomUUID().replaceAll("-", "").repeat(2),
+    email_verification_id: key,
+    verification_email_hash: "c".repeat(64),
+    email_proof_hash: "d".repeat(64),
   });
   const guest = (value, hold = false) =>
-    `begin; set local role service_role; set local "request.jwt.claim.role"='service_role';select public.book_appointment(${literal(JSON.stringify(value))}::jsonb);${hold ? "select pg_sleep(0.4);" : ""}commit;`;
+    `begin; insert into private.booking_email_verifications(id,email_hash,code_hash,proof_hash) values(${literal(value.email_verification_id)},'${"c".repeat(64)}','${"e".repeat(64)}','${"d".repeat(64)}') on conflict do nothing; set local role service_role; set local "request.jwt.claim.role"='service_role';select public.book_appointment(${literal(JSON.stringify(value))}::jsonb);${hold ? "select pg_sleep(0.4);" : ""}commit;`;
   const staff = (body) =>
     `begin;set local role authenticated;set local "request.jwt.claim.sub"='${doctor}';${body}commit;`;
   const reset = () =>

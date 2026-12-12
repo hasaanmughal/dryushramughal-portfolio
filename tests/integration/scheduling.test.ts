@@ -35,12 +35,33 @@ const input = (clinic = a, key = crypto.randomUUID()) => ({
   starts_at: start,
   contact_name: "Synthetic contact",
   contact_phone: "00000000000",
-  contact_email: null,
+  contact_email: "synthetic@example.com",
   idempotency_key: key,
   walk_in: false,
   challenge_hash: crypto.randomUUID().replaceAll("-", "").repeat(2),
+  email_verification_id: key,
+  verification_email_hash: "c".repeat(64),
+  email_proof_hash: "d".repeat(64),
 });
 async function book(value: ReturnType<typeof input>) {
+  // Existing scheduling cases start with a synthetic verified-email fixture.
+  // The dedicated email suite exercises the real issuance/verification boundary.
+  const current = (
+    await db.query<{ role: string }>("select current_user as role")
+  ).rows[0].role;
+  if (current === "service_role") {
+    await db.exec("reset role");
+    await db.query(
+      "insert into private.booking_email_verifications(id,email_hash,code_hash,proof_hash) values($1,$2,$3,$4) on conflict do nothing",
+      [
+        value.email_verification_id,
+        value.verification_email_hash,
+        "e".repeat(64),
+        value.email_proof_hash,
+      ],
+    );
+    await db.exec("set local role service_role");
+  }
   return (
     await db.query<{ value: Receipt }>(
       "select public.book_appointment($1::jsonb) as value",
