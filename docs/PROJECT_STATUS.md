@@ -1,3 +1,7 @@
+# Updated about photo ? 2026-12-12
+
+Owner replaced the about-section JPG. Inspected the updated asset and measured 960x966; adjusted its intrinsic height and versioned the image URL to avoid a stale browser copy. Existing responsive frame and alt text retained. No image manipulation, prototype change or database operation. Focused lint, formatting and whitespace checks passed; no new tests/full build for this asset replacement.
+
 # About-section photo ? 2026-12-12
 
 Owner supplied public/images/thepersonbehindthecare img.jpg for the homepage The person behind the care section. Replaced that section placeholder with the supplied photo using existing responsive rounded portrait styling, explicit dimensions and descriptive alt text. Hero, other CMS/profile media and reusable prototype unchanged. No medical claims or database mutation added. Focused typecheck, lint, formatting and whitespace checks passed; no full build or new tests for this static image substitution. Previous 0a8591b push confirmed.

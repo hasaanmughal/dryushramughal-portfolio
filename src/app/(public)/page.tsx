@@ -97,10 +97,10 @@ export default async function HomePage() {
         <section className="about-section" id="about">
           <div className="portrait has-photo">
             <Image
-              src="/images/thepersonbehindthecare%20img.jpg"
+              src="/images/thepersonbehindthecare%20img.jpg?v=2"
               alt="Dr Yushra at work"
               width={960}
-              height={1280}
+              height={966}
               unoptimized
             />
           </div>
