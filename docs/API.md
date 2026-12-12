@@ -1,6 +1,34 @@
 # API contracts
 
-Staff authentication and Phase 3 public content/CMS are implemented. Booking, availability and inquiries remain reserved contracts. No patient contact data may be accepted yet.
+## Implemented Phase 4 scheduling
+
+All mutations require JSON, exact Origin and <=8 KiB bodies. Guest/staff appointment writes default off at both application and database layers. Public slot reads contain UTC intervals and timezone only, never contacts. Staff endpoints require current active doctor/receptionist; availability mutations require doctor. All scheduling responses are private/no-store/no-referrer/noindex. See SCHEDULING.md for transaction rules, approval gates and operational limits.
+
+| Route                                          | Input                                                             | Output                                                                              |
+| ---------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| GET /api/v1/availability                       | clinicId UUID, serviceId UUID, date YYYY-MM-DD                    | `{data:{timezone,slots:[{starts_at,ends_at}]}}`                                     |
+| GET /api/v1/admin/availability/slots           | Same; authorized staff lead-time rules                            | Same safe slots envelope                                                            |
+| POST /api/v1/appointments                      | Idempotency-Key UUID; snake_case booking fields + turnstile_token | 201 `{data:{reference,status,starts_at,ends_at}}`; requested, not confirmed         |
+| GET /api/v1/admin/appointments                 | page>=0, optional status/clinicId/date/timezone; 25/page          | `{data:{items:[...],hasMore}}`; minimum scheduling contacts, no request hashes/keys |
+| POST /api/v1/admin/appointments                | Staff walk-in; booking fields without token, Idempotency-Key      | 201 minimal confirmed receipt                                                       |
+| GET /api/v1/admin/appointments/:id             | UUID                                                              | Same list envelope, filtered to the ID                                              |
+| PATCH /api/v1/admin/appointments/:id           | `{status,expected_updated_at}`                                    | `{data:{id,status,updated_at}}`                                                     |
+| POST /api/v1/admin/appointments/:id/reschedule | `{clinic_id,service_id,starts_at,expected_updated_at}`            | `{data:{id,status,starts_at,ends_at,updated_at}}`                                   |
+| GET /api/v1/admin/appointments/:id/events      | UUID                                                              | `{data:{items:[event...]}}`, at most 100                                            |
+| GET /api/v1/admin/availability/:kind           | kind=rules or exceptions, page>=0; 25/page                        | `{data:{items:[...],hasMore}}`                                                      |
+| POST /api/v1/admin/availability/:kind          | Full strict rule/exception fields                                 | 201 `{data:record}`                                                                 |
+| PUT /api/v1/admin/availability/:kind/:id       | `{content:{...full fields},expected_updated_at}`                  | 200 `{data:record}`                                                                 |
+| DELETE /api/v1/admin/availability/:kind/:id    | `{expected_updated_at}`                                           | `{data:{deleted:true}}`                                                             |
+
+Booking fields: clinic_id/service_id UUID, starts_at offset ISO, contact_name 1–160, phone 7–32 phone characters, optional nullable email<=254. Rule fields: clinic_id, weekday0–6, local_start/local_end HH:mm[:ss], slot_minutes5–480, active boolean. Exception fields: clinic_id, local_date, closed boolean, nullable interval/slot_minutes; all null when closed, complete valid interval otherwise. Unknown fields are rejected. API routes delegate to domain handlers and transactional SQL; browser end times/status/roles are never trusted.
+
+Codes: VALIDATION_ERROR400, VERIFICATION_FAILED400, UNAUTHORIZED401, FORBIDDEN403, NOT_FOUND404, CONFLICT409 (stale revision/configuration conflict), IDEMPOTENCY_CONFLICT409, SLOT_UNAVAILABLE409, RATE_LIMITED429 with Retry-After900, BOOKING_DISABLED/SETUP_REQUIRED/SERVICE_UNAVAILABLE503. Availability edits cannot silently cancel appointments. A reference does not authorize lookup or cancellation. An identical idempotent retry returns the original receipt, not a live status view. The date filter uses clinic-local midnight boundaries in PostgreSQL (default Asia/Karachi); row display uses the appointment's timezone snapshot.
+
+Staff authentication, public content/CMS and Phase 4 scheduling are implemented. Appointment writes remain disabled pending setup and approval. Inquiries/notifications are Phase 5; real patient use remains blocked.
+
+Frontend workstream: /about, /services, /blog, /contact, /faq and /privacy are page routes, distinct from /api/v1 routes. They read eligible public content through existing server repositories; no API contract or permission changed. Contact buttons use published tel/mail/map destinations. No appointment/inquiry/newsletter submission endpoint was added. Client CMS validation supplements the existing server schemas, never substitutes for them.
+
+Supporting pages: /resources, /case-studies, /publications, /publications/:id, /services/:id, /clinics and /testimonials are also pages, not new APIs. Public UUID details use the anonymous repository and return 404 for invalid/hidden/missing records. /admin/guide is active-staff only; /admin/content/:resource/:id/preview is doctor-only and reads the existing GET record endpoint. The dashboard uses existing GET list requests with limit=5, explicitly labels bounded counts, and never reads appointments or private contact rows. Case-study CRUD/classification remains unimplemented; no new schema or API is implied by its designed landing page.
 
 ## Implemented staff authentication
 
@@ -42,16 +70,10 @@ CMS uses the current user JWT, never service-role credentials. JSON bounds: 512 
 
 All routes use `/api/v1`. Proposed envelope: `{ "data": ... }` on success; `{ "error": { "code": "VALIDATION_ERROR", "message": "Safe message" } }` on failure. Do not include raw database errors, submitted values or stack traces. Paginated staff lists will include a cursor. Validate with Zod at the adapter boundary and again enforce database invariants.
 
-| Future route                            | Input / output boundary                                                                                                                                          | Phase |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| GET /availability                       | clinicId UUID, serviceId UUID, date YYYY-MM-DD in clinic timezone; returns UTC start/end slots, never contacts                                                   | 4     |
-| POST /appointments                      | Clinic/service UUID, UTC start, minimal name/phone and optional email, Turnstile token; Idempotency-Key UUID header. Returns reference and requested status only | 4     |
-| GET /admin/appointments                 | Authorized session; date/status/clinic filters and bounded pagination                                                                                            | 4     |
-| PATCH /admin/appointments/:id           | Authorized session, UUID, allowed target status, origin/CSRF checks                                                                                              | 4     |
-| POST /admin/appointments/:id/reschedule | Authorized session, UUID and UTC start; atomic conflict/availability validation and event                                                                        | 4     |
-| POST /inquiries                         | Minimal name/email and administrative message, Turnstile token; no clinical information                                                                          | 5     |
-| Staff scheduling CRUD                   | Authorized role, validated fields, origin/CSRF                                                                                                                   | 4     |
+| Future route    | Input / output boundary                                                                 | Phase |
+| --------------- | --------------------------------------------------------------------------------------- | ----- |
+| POST /inquiries | Minimal name/email and administrative message, Turnstile token; no clinical information | 5     |
 
 Exact Zod schemas, status codes and response objects must be committed with each endpoint. Planned safe codes include VALIDATION_ERROR (400), UNAUTHORIZED (401), FORBIDDEN (403), SLOT_UNAVAILABLE / IDEMPOTENCY_CONFLICT (409), RATE_LIMITED (429), SERVICE_UNAVAILABLE (503). Reference UUIDs do not authorize reads or cancellation. Neither appointment nor inquiry rows are anonymously readable.
 
-Database idempotency currently guarantees unique keys only. Phase 4 must compare request hashes, return the original result on an identical retry, reject changed payloads, and validate duration/availability inside the same transaction. No booking RPC exists yet.
+Phase 4's implemented immutable receipt ledger and transactional validation supersede the original foundation-only unique-key design. Independent-connection hosted acceptance remains required; no production rollout is implied by these local API contracts.

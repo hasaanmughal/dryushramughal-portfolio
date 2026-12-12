@@ -2,7 +2,11 @@
 
 Single-doctor modular monolith. Phases 0–3 provide the foundation, invite-only staff access and public content/CMS. No real patient use or deployment is authorized. Booking remains Phase 4.
 
+Phase 4 is now implemented locally: [scheduling guide](docs/SCHEDULING.md), `/book`, `/admin/appointments` and `/admin/availability`. Booking stays disabled at application and database layers until setup and approval; no real patient use is authorized. This update supersedes the earlier scheduling-paused frontend handoff.
+
 Read [AGENTS.md](AGENTS.md) before changes and [project status](docs/PROJECT_STATUS.md) before resuming.
+
+The owner-directed responsive frontend is documented in [FRONTEND.md](docs/FRONTEND.md), including its approved colours, font/photo prerequisites and public pages. On 2026-12-12 the owner lifted the Git hold and requested committing the completed frontend and Phase 4 work before hosted migration. Normal standing push authorization resumes; migration application, booking activation and deployment remain separate.
 
 Doctors manage profile, qualifications, experience, clinics, services/fees, articles, publications, testimonials and public professional images at `/admin/content` and `/admin/media`. Public pages display eligible published entries only. Read the [CMS guide](docs/CMS.md) for migration status, editing, media restrictions and manual verification. Visual design remains deliberately unfinished.
 

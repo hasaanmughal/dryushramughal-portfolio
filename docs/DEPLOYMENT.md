@@ -1,5 +1,11 @@
 # Deployment and operating constraints
 
+## Phase 4 rollout boundary
+
+Local Phase 4 verification: Next/OpenNext builds passed and dry-run Worker size is 1513.50 KiB gzip (conservative budget 3072 KiB). Only ASSETS is bound; no paid runtime resources were added or deployment performed. The known Windows/experimental Node Proxy warnings remain. Production CPU, authenticated Worker scheduling and actual Turnstile/PostgREST/concurrent-connection acceptance are still pending.
+
+Apply only 202612120004_scheduling_transactions.sql once, then verify-scheduling.sql via the owner's trusted SQL Editor workflow. No hosted execution is claimed by the agent. Both APPOINTMENTS_ENABLED and private.scheduling_settings.enabled default false. Keep both false pending privacy/region/retention/provider approval, stale-request policy, synthetic hosted Turnstile/PostgREST and independent-connection concurrency acceptance. See SCHEDULING.md for exact activation/rollback, strict limits and local test evidence. Configure Turnstile public/server keys, existing server-only service key and a random BOOKING_ABUSE_SECRET privately; never send secrets in chat. No extra paid or hosted resource is required; no booking activation, billing or deployment is performed by this implementation.
+
 ## Phase 3 update — 2026-12-12
 
 Owner confirmed one-time SQL Editor execution of `202612120002_cms_audit.sql` and `202612120003_professional_media.sql`. The latter creates a public professional-assets bucket within existing Supabase Free storage: JPEG/PNG/WebP, 5 MiB/object, doctor-only object management. Do not enable paid image transformations or billing. Uploaded bytes/egress consume existing quotas; delete unused professional assets deliberately and monitor the dashboard. This is not a private medical-media service. See CMS.md for immediate public visibility, signature-check limitations, reference races and audit failure recovery.

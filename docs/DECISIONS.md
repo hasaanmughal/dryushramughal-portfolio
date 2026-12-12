@@ -1,5 +1,29 @@
 # Decisions
 
+## 2026-12-12 — Publish accumulated work before hosted migration
+
+Context: owner explicitly requested committing the completed work before running the Phase 4 migration/verifier, lifting the earlier Git hold.
+Decision: review the dirty tree, exclude credentials/generated artifacts, commit frontend and scheduling in separate meaningful Conventional Commits, and use the existing feature/public-content-cms branch under standing push authorization. Preserve history without merging, squashing, rewriting or changing remotes. Run current lint/typecheck/format and the local test suite; reuse the recorded production/Worker/browser validation because no runtime code changed for this publication task.
+Consequences: Git publication does not apply hosted SQL, activate either booking switch, deploy the app or approve patient use. Historical uncommitted-work reports below are superseded by the publication handoff in PROJECT_STATUS.
+
+## 2026-12-12 — Transactional Phase 4 with explicit activation gates
+
+Context: owner authorized Phase 4 after the frontend workstream. Supabase SQL setup is owner-executed; region/retention/clinical-data suitability and stale-request policy are unresolved.
+Decision: PostgreSQL generates slots and validates every booking/reschedule in one transaction. Use one advisory transaction lock for the low-traffic single doctor, retaining the global exclusion as the final overlap guarantee. Store canonical idempotency hashes and original minimal receipts; append events atomically. Staff use current JWT roles, not privileged web clients. Guest writes use narrowly executable service-role RPCs only after server validation and Turnstile. A persistent five-verified-attempt/15-minute global cap avoids spoofed IP headers and extra infrastructure. Hash-only challenge reuse protection closes Turnstile convergence gaps.
+Consequences: both application and private database switches default false; schema installation never activates booking. Staff can configure availability before booking activation; operational reads remain protected. Requested capacity has no automatic expiry until the owner chooses a policy; staff manually reject/cancel with events. Bookings preserve a timezone snapshot so unpublished historical clinics still render accurately. No new service, subscription, email dependency, paid tier or clinical-data field. Embedded competing calls are not claimed as independent-connection concurrency acceptance. Prior frontend/Git deferral is preserved; this work does not authorize sweeping earlier dirty files into commits or deployment.
+
+## 2026-12-12 — Supporting pages and honest publishing overview
+
+Context: owner requested additional screens matching the reference theme, specifically dashboard and case studies, while scheduling remains paused and Git publication deferred.
+Decision: add useful public resource/clinic/research/review destinations and service/publication reading layouts. Keep case-study empty state separate from actual research because no case-study data model exists. Add a role-aware content dashboard and doctor-only saved-record previews using existing CMS APIs. Display bounded recent-entry counts (+ for more), not fabricated analytics or exact-total claims; raw publication flags do not imply full public eligibility. Validate detail IDs and preserve anonymous RLS/404 behavior.
+Consequences: all additions fit Phase 3 content and the authorized frontend workstream. No patient cases, booking actions, new tables/mutations, dependencies or paid resources. Preview routes require independent page doctor checks and existing API checks. Focused unit/browser checks and production build run locally without hosted fixture mutations. Changes remain uncommitted/unpushed under the owner's latest Git instruction.
+
+## 2026-12-12 — Owner-directed frontend with scheduling paused
+
+Context: owner supplied 12 sequential visual references and Britti Sans/palette guide, authorized frontend work while away, requested minimal useful tests and explicitly deferred commits/pushes until tomorrow. Phase 4 is paused.
+Decision: build responsive public and staff shells around the exact palette with accessible derived contrasts, connect published CMS data using existing anonymous repositories, retain current server auth/RLS/Origin checks, and validate client form conversions against shared Zod schemas. Use local original medical illustrations and a font fallback pending approved photos/licensed font assets. Do not buy/download an uncertain licensed font, invent doctor facts or fabricate ratings. Replace unimplemented reference forms with actual contact details and navigation. Map clinical case-study styling to published professional research rather than introduce clinical records.
+Consequences: frontend files and handoff docs remain uncommitted by explicit owner instruction, overriding the usual session-commit requirement. No permission-dependent step, hosting/billing change, live mutation or future-phase backend is performed. Native FAQ, mobile navigation and carousels support keyboard/reduced-motion use. Public loading-boundary removal preserves real 404 statuses. Focused form/API/browser checks and a production build suffice; full Worker/runtime, accessibility/performance and legal/privacy acceptance remain later work.
+
 ## 2026-12-12 — Phase 3 shared CMS and public visibility
 
 Context: owner authorized Phase 3, retained design control and requested independently meaningful commits. Eight resources need similar CRUD without eight duplicate stacks.
