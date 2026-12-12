@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeBooking } from "../../components/site/home-booking";
 import { siteContent, recordText } from "../../features/content/site-data";
 import { Icon, Pulse } from "../../components/site/icon";
 import { Carousel } from "../../components/site/carousel";
@@ -55,7 +56,7 @@ export default async function HomePage() {
               className="button"
               href={
                 process.env.APPOINTMENTS_ENABLED === "true"
-                  ? "/book"
+                  ? "/#book"
                   : "/contact"
               }
             >
@@ -162,6 +163,7 @@ export default async function HomePage() {
             </EmptyState>
           )}
         </section>
+        <HomeBooking profile={profile} />
         <section id="fees">
           <div className="center-heading">
             <span className="eyebrow">Know before you visit</span>
@@ -176,8 +178,8 @@ export default async function HomePage() {
             </div>
           ) : (
             <EmptyState title="Ask the clinic about consultation fees.">
-              Fees will be listed here when published. No payment or booking is
-              taken through this website.
+              Fees will be listed here when published. No payment is collected
+              through this website.
             </EmptyState>
           )}
         </section>

@@ -4,9 +4,15 @@ test("booking stays disabled and staff scheduling requires authentication", asyn
   request,
 }) => {
   await page.goto("/book");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "A thoughtful next step.",
-  );
+  await expect(page).toHaveURL(/\/#book$/);
+  await expect(
+    page.getByRole("heading", { name: "Book an appointment", exact: true }),
+  ).toBeVisible();
+  expect(
+    await page
+      .locator("#book")
+      .evaluate((section) => section.nextElementSibling?.id),
+  ).toBe("fees");
   await expect(
     page.getByRole("button", { name: "Send appointment request" }),
   ).toBeDisabled();
