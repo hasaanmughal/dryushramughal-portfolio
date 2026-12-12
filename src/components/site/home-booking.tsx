@@ -21,10 +21,10 @@ export async function HomeBooking({
       <div className="home-booking-aside">
         <div className="portrait has-photo booking-photo">
           <Image
-            src="/images/bookappointment%20section%20img.jpg"
+            src="/images/bookappointment%20section%20img.jpg?v=2"
             alt="Dr Yushra preparing the dental light"
             width={960}
-            height={1280}
+            height={799}
             unoptimized
           />
         </div>

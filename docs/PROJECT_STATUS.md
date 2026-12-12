@@ -1,3 +1,7 @@
+# Updated booking photo ? 2026-12-12
+
+Owner replaced booking-section JPG and explicitly requested no typechecks. Inspected updated asset (960x799), adjusted intrinsic height and versioned image URL to refresh cached copies. Existing placement, alt text and crop retained. No typecheck, tests or build run for this asset replacement; no database, API or prototype changes.
+
 # Booking-section photo ? 2026-12-12
 
 Owner supplied public/images/bookappointment section img.jpg. Inspected and measured 960x1280; connected it beside the homepage booking form with descriptive alt text, explicit dimensions, existing responsive rounded frame and photo-specific crop positioning to retain the doctor in narrow/landscape frames. No image modification, API/booking behavior, database or prototype changes. Typecheck, targeted lint, formatting and whitespace checks passed; no new tests/full build for the image substitution.
