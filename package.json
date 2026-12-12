@@ -20,6 +20,8 @@
     "db:types": "node scripts/generate-database-types.mjs && prettier --write src/types/database.ts",
     "db:check:hosted": "node --env-file=.env.local scripts/check-content-schema.mjs",
     "test:cms:hosted": "node --env-file=.env.local scripts/check-cms.mjs",
+    "test:scheduling:postgres": "node scripts/check-scheduling-postgres.mjs",
+    "test:scheduling:permissions": "node --env-file=.env.local scripts/check-scheduling-hosted.mjs",
     "check:worker-size": "node scripts/check-worker-size.mjs"
   },
   "engines": {
