@@ -1,5 +1,7 @@
 # Deployment and operating constraints
 
+Owner follow-up: owner insists on Vercel/default subdomain and requested backend setup instructions, supplying a New Project screenshot importing main. See [VERCEL_SETUP.md](VERCEL_SETUP.md) for the concrete native-Next setup, current feature branch, reuse of existing Supabase, exact origin/Auth configuration, initial disabled booking/email flags and remaining Brevo egress/plan/privacy blockers. No new backend, database integration, paid upgrade or migration rerun is needed. This records the owner's provider preference without claiming Hobby professional-use eligibility or deployed runtime acceptance. The earlier Cloudflare alternative was not selected for this launch.
+
 ## Owner-requested Vercel launch — plan eligibility blocked
 
 2026-12-12: owner requested deploying through Vercel and confirmed Hobby/free. Vercel's [Terms of Service section 4](https://vercel.com/legal/terms) limits Hobby to personal or non-commercial use. Do not assume a professional doctor-services/appointment website qualifies. This conflicts with the continuing PKR 0 commercial-production goal; no paid plan/billing exception was authorized. Stop Vercel production rollout pending resolution rather than provision paid resources, describe this project as a hobby, or silently change hosts. The implemented target remains OpenNext/Cloudflare Workers; the owner has not yet chosen that alternative for this launch. No Vercel connector is available in the current tools, and no project was provisioned or deployed by the agent.

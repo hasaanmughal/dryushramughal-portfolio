@@ -8,6 +8,8 @@ Build a low-traffic professional website for one doctor, supporting multiple cli
 The owner controls visual design. Use accessible, minimal functional placeholders until design instructions arrive. Do not impose a visual theme. Do not invent doctor credentials, reviews or medical claims.
 
 ## 2. Architecture
+Owner hosting direction (2026-12-12): owner explicitly selected Vercel and requested native Next.js backend-connection instructions using its default .vercel.app domain. Follow docs/VERCEL_SETUP.md for that requested workflow; the older OpenNext/Cloudflare target below remains an available alternative, not permission to silently switch providers. The owner confirmed Hobby/free; its professional-use eligibility and hosted Brevo egress remain unresolved blockers, and no paid upgrade, billing, real-patient activation or plan-policy workaround is authorized. Retain existing Cloudflare files while no code change is needed for native Next deployment.
+
 Use a modular monolith: Next.js App Router + TypeScript, deployed through OpenNext on Cloudflare Workers, with Supabase PostgreSQL, Auth and Storage. Use Next.js Route Handlers for server-side operations; no separate Express server, Redis or microservices. Verify supported Next.js/OpenNext versions and Worker bundle limits before selecting versions. If incompatible, report the blocker rather than silently changing architecture.
 
 | Concern | Implementation |
