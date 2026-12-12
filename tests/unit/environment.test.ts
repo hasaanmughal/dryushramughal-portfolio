@@ -70,7 +70,7 @@ describe("environment validation", () => {
       parseServerEnvironment({
         ...fixture,
         EMAIL_ENABLED: "true",
-        RESEND_API_KEY: "synthetic",
+        BREVO_API_KEY: "synthetic",
         EMAIL_FROM: "admin@example.com",
       }).EMAIL_ENABLED,
     ).toBe("true");

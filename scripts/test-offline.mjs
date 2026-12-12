@@ -9,6 +9,7 @@ for (const key of [
   "SUPABASE_SERVICE_ROLE_KEY",
   "TURNSTILE_SECRET_KEY",
   "RESEND_API_KEY",
+  "BREVO_API_KEY",
 ])
   env[key] = "";
 env.EMAIL_ENABLED = "false";

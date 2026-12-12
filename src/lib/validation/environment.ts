@@ -23,7 +23,7 @@ const serverSchema = publicSchema
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
     TURNSTILE_SECRET_KEY: z.string().optional(),
     EMAIL_ENABLED: z.enum(["true", "false"]).default("false"),
-    RESEND_API_KEY: z.string().optional(),
+    BREVO_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
     APPOINTMENTS_ENABLED: z.enum(["true", "false"]).default("false"),
     BOOKING_ABUSE_SECRET: z.string().optional(),
@@ -44,7 +44,7 @@ const serverSchema = publicSchema
       });
     if (
       env.EMAIL_ENABLED === "true" &&
-      (!env.RESEND_API_KEY ||
+      (!env.BREVO_API_KEY ||
         !env.EMAIL_FROM ||
         !z.email().safeParse(env.EMAIL_FROM).success)
     ) {
