@@ -33,6 +33,8 @@ Requested appointments never expire automatically in this foundation. Before boo
 
 ## Phase 2 Worker checks and release gate
 
+Update 2026-12-12: local Next dev plus hosted Supabase passed 22 live role/session checks with disposable synthetic accounts, all cleaned up. The owner also confirms the real doctor's invitation/password login lifecycle. See AUTH.md for the manual command and exact evidence boundary. This does not replace authenticated refresh checks in the generated/deployed Worker; its experimental adapter warning remains a release gate.
+
 The Phase 2 generated bundle is 1305.41 KiB gzip, within the conservative 3072 KiB limit. Local Wrangler preview with synthetic public config returned public/login 200, anonymous /admin redirect to /admin/login, session API 401, cross-origin login 403 and invalid login body 400. Preview was stopped after verification; no resources were provisioned. These checks did not contact a live Auth project.
 
 The adapter emits an experimental Node Proxy/middleware warning. Keep this as an explicit release risk: repeat session refresh, cookie persistence/cache headers, logout, role revocation and both role checks in the real Worker preview/staging environment with approved synthetic staff accounts. Do not claim deployment acceptance from local unauthenticated checks alone. Public signup-disabled behavior, Auth rate limits, actual invitation expiry/single use, Windows invitation-file ACLs and provider recovery procedures remain hosted/operator acceptance items. No architecture substitution or paid fallback is authorized.

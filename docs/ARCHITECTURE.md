@@ -38,6 +38,8 @@ supabase/verify.sql is a read-only owner-facing post-migration check for require
 
 ## Verification boundaries
 
+Live Phase 2 acceptance on 2026-12-12 verified 22 local-app/hosted-Supabase checks using four synthetic accounts (all removed): doctor/receptionist permissions, inactive/unprovisioned denial, real SDK automatic refresh from a stale synthetic cookie, refreshed-cookie reuse and logout. The owner's doctor account was untouched. scripts/check-staff-auth.mjs is an explicitly opted-in manual tool, not a scheduled/CI job; it keeps credentials in memory and reports only check labels/counts. Naturally expired JWTs and deployed Worker authenticated refresh remain outside this run's evidence.
+
 Vitest runs environment/domain/security checks, actual request/SSR/gateway adapters against a synthetic Auth provider, and actual PostgreSQL migrations/constraints/RLS in embedded PGlite. No credentials are needed. It does not verify hosted Auth, PostgREST, Storage or independent concurrent transactions. Playwright verifies the public placeholder, staff form, unconfigured fail-closed access and invite fragment handling using a local Next production server. CI runs these checks and OpenNext build/size checks on Linux when a pull request or manual workflow is triggered; no deployment or remote CI execution is claimed.
 
 Implemented staff flow: Browser → Next.js pages/Route Handlers → Supabase Auth + PostgreSQL RLS. Future public content/guest writes follow the same monolith boundary, with professional media in Storage. Their routes remain reserved in API.md. Email remains optional and is not required for operator-generated invitations or future scheduling confirmation.

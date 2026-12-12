@@ -1,6 +1,16 @@
 # Staff authentication — Phase 2
 
-A hosted project is configured by the owner. The first operator invitation failed after an Auth account was created, due to missing staff_profiles service-role table grants; recovery is described below. No successful invitation acceptance or authenticated app session has been verified. Patient data remains blocked until provider terms, region and privacy gates are approved.
+A hosted project is configured by the owner. The owner reports successful doctor invitation acceptance, logout and password sign-in after the grant/token fixes below. Live synthetic role/session checks also passed on 2026-12-12. Patient data remains blocked until provider terms, region and privacy gates are approved.
+
+## Live staff acceptance — 2026-12-12
+
+`npm run test:auth:hosted -- --synthetic` is an explicitly invoked manual acceptance command, not a CI job. It requires the running local app and existing local public/service credentials. It creates four disposable confirmed Auth accounts with randomized credentials and example.invalid addresses, inserts synthetic doctor/receptionist/inactive roles as needed, and removes only the Auth IDs created in that run in finally. Their staff rows cascade through the existing FK. It sends no email, reads no patient rows, logs no account credentials/IDs and never modifies the owner's doctor account. No broad account-list deletion is used.
+
+Observed result: 22 checks passed; four synthetic accounts created and all four removed. Active doctor and receptionist login/session roles, HttpOnly/private response headers, doctor-only page allowance/denial, inactive/unprovisioned rejection (including otherwise-valid provider sessions), automatic SSR cookie refresh, cookie persistence/reuse and logout denial were verified through the real local app and hosted Supabase.
+
+The refresh test makes only the synthetic session-cookie expiry hint stale; it does not forge a JWT, change provider lifetimes or wait for natural JWT expiry. The real Proxy/SSR path refreshes and persists a provider-issued session. SDK getSession is used only to construct that controlled fixture, never to authorize; application guards continue to use getUser and current DB staff checks. Naturally expired JWTs, deployed Worker refresh behavior, abuse limits and expired invitation reuse remain separate acceptance items.
+
+If a manual test fails, it prints only a fixed stage plus completed check labels and cleanup counts. Stop on rate limits rather than repeatedly running this test against the free project. If cleanupComplete is false, inspect only synthetic staff-check accounts with trusted operator tools; never delete the owner's account as part of recovery. This is not production readiness or privacy approval.
 
 ## Provisioning fix — 2026-12-12
 

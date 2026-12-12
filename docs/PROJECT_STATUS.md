@@ -1,5 +1,15 @@
 # Project status
 
+## Live Phase 2 acceptance — 2026-12-12
+
+Owner confirms doctor invitation acceptance, logout and password re-login, and removal of the used invitation file. Owner authorized proceeding with the remaining role/refresh checks. Added a manual `test:auth:hosted -- --synthetic` command that uses the existing running local app and hosted Supabase with four temporary synthetic accounts; it never changes the real doctor account or sends email.
+
+Live result: 22 checks passed. Doctor/receptionist sessions and safe cookie/cache headers succeeded; doctor-only access was allowed for doctor and denied for receptionist; inactive and unprovisioned accounts were denied both at app login and with valid provider sessions; automatic SSR/Proxy refresh persisted/reused cookies; logout removed access. Cleanup reported four created/four removed. No fixture passwords/tokens/emails/user IDs or patient data are recorded. A generic SDK warning about getSession was emitted only while constructing controlled synthetic cookie metadata; application authorization continues to verify getUser/current staff roles.
+
+Refresh test scope: the synthetic browser cookie's expiry hint was made stale while retaining a real provider-issued refresh token. This exercised actual automatic server refresh without waiting for natural JWT expiry or altering provider settings. It does not establish deployed Worker compatibility, invitation expiry/reuse or abuse behavior. No app hosting/deployment, billing or patient-use approval is implied; region/retention/privacy/commercial terms gates remain.
+
+Validation this session: hosted checks above, all 63 local unit/integration tests, lint, route type generation/typecheck, formatting and whitespace checks. Production/Worker builds were not repeated for the manual-check/documentation-only change, and the owner's dev server was not restarted. Next roadmap work is Phase 3 content/CMS on owner instruction; further release acceptance remains documented in AUTH.md/DEPLOYMENT.md. Two logical commits record the manual verifier and live acceptance report; use git log for their hashes after handoff.
+
 ## Invitation hash validation fix — 2026-12-12
 
 Owner reports successful SQL grant execution and a saved invitation file, followed by an acceptance validation error. Fixed an application bug: inviteSchema required 64 lowercase hex characters, while Supabase's SHA-224 invite hashes are 56. Updated safe synthetic unit/HTTP/browser fixtures, added malformed-length/non-hex regressions and clarified missing-token versus password errors. API and architecture documentation now reflect the provider's format. No real token, password or staff identity is stored here.
