@@ -2047,6 +2047,57 @@ label {
   font-size: 0.85rem;
   color: var(--teal);
 }
+.phone-field {
+  position: relative;
+  min-width: 0;
+}
+.phone-country-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 13px 16px;
+  background: var(--ice);
+  color: var(--teal);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  font-size: 0.95rem;
+}
+.phone-country-picker {
+  position: absolute;
+  top: 95px;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #f8fbfa;
+  box-shadow: 0 12px 30px rgb(54 86 95 / 15%);
+}
+.phone-country-picker input {
+  margin-bottom: 12px;
+}
+.phone-country-picker select {
+  width: 100%;
+  min-height: 180px;
+  padding: 8px;
+}
+.phone-country-picker option {
+  padding: 9px 6px;
+}
+.phone-field .phone-hint {
+  margin: 9px 0 0;
+  color: var(--slate);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.phone-field .phone-hint[role="alert"] {
+  color: #923b32;
+}
 .booking-confirmation {
   padding: 40px;
   max-width: 850px;

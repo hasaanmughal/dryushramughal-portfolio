@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { slotResult } from "../schemas";
+import { displayTimezones, slotTimeLabel } from "../timezones";
 export type Choice = { id: string; name: string; timezone?: string };
 export function SlotPicker({
   clinics,
@@ -27,6 +28,8 @@ export function SlotPicker({
   );
   const timezone =
     clinics.find((item) => item.id === clinic)?.timezone || "Asia/Karachi";
+  const [viewTimezone, setViewTimezone] = useState("clinic");
+  const displayTimezone = viewTimezone === "clinic" ? timezone : viewTimezone;
   useEffect(() => {
     const abort = new AbortController();
     if (clinic && service && date)
@@ -79,6 +82,22 @@ export function SlotPicker({
           selected. Please check back later.
         </p>
       )}
+      <p className="field-wide">
+        <label htmlFor="booking-timezone">Time zone for displayed times</label>
+        <select
+          id="booking-timezone"
+          name="display_timezone"
+          value={viewTimezone}
+          onChange={(event) => setViewTimezone(event.target.value)}
+        >
+          <option value="clinic">Clinic time · {timezone}</option>
+          {displayTimezones.map((zone) => (
+            <option key={zone} value={zone}>
+              {zone.replaceAll("_", " ")}
+            </option>
+          ))}
+        </select>
+      </p>
       <p>
         <label htmlFor="booking-clinic">Clinic</label>
         <select
@@ -120,7 +139,9 @@ export function SlotPicker({
         </select>
       </p>
       <p>
-        <label htmlFor="booking-date">Date · {timezone}</label>
+        <label htmlFor="booking-date">
+          Visit date · clinic time ({timezone})
+        </label>
         <input
           id="booking-date"
           name="date"
@@ -137,7 +158,9 @@ export function SlotPicker({
         />
       </p>
       <p>
-        <label htmlFor="booking-start">Available time · {timezone}</label>
+        <label htmlFor="booking-start">
+          Available time · {displayTimezone}
+        </label>
         <select
           id="booking-start"
           name="starts_at"
@@ -148,17 +171,14 @@ export function SlotPicker({
           <option value="">Choose a time</option>
           {slots.map((slot) => (
             <option key={slot.starts_at} value={slot.starts_at}>
-              {new Intl.DateTimeFormat("en-PK", {
-                timeZone: timezone,
-                hour: "numeric",
-                minute: "2-digit",
-              }).format(new Date(slot.starts_at))}
+              {slotTimeLabel(slot.starts_at, displayTimezone, timezone)}
             </option>
           ))}
         </select>
       </p>
       <p className="field-wide" role="status">
-        {message} All displayed times are local to the selected clinic.
+        {message} The visit date follows {timezone}. Available times are
+        displayed in {displayTimezone}.
       </p>
     </div>
   );

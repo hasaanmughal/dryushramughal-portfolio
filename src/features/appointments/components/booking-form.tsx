@@ -4,6 +4,7 @@ import { bookingSchema, bookingReceipt } from "../schemas";
 import { SlotPicker, type Choice } from "./slot-picker";
 import { TurnstileWidget } from "./turnstile-widget";
 import { EmailVerification, type VerifiedEmail } from "./email-verification";
+import { PhoneField } from "./phone-field";
 export function BookingForm({
   clinics,
   services,
@@ -56,7 +57,7 @@ export function BookingForm({
     );
     if (!parsed.success) {
       setMessage(
-        "Check the selected time and contact fields. Phone numbers must contain 7–32 valid phone characters.",
+        "Check your visit and contact details. Enter a valid phone number for the selected country.",
       );
       return;
     }
@@ -109,10 +110,11 @@ export function BookingForm({
         );
         return;
       }
-      setReceiptZone(
+      const clinicZone =
         clinics.find((clinic) => clinic.id === parsed.data.clinic_id)
-          ?.timezone || "Asia/Karachi",
-      );
+          ?.timezone || "Asia/Karachi";
+      const displayZone = String(form.get("display_timezone") || "clinic");
+      setReceiptZone(displayZone === "clinic" ? clinicZone : displayZone);
       setReceipt(bookingReceipt.parse(result.data));
     } catch {
       setMessage(
@@ -185,19 +187,7 @@ export function BookingForm({
               maxLength={160}
             />
           </p>
-          <p>
-            <label htmlFor="contact-phone">Phone</label>
-            <input
-              id="contact-phone"
-              name="contact_phone"
-              type="tel"
-              autoComplete="tel"
-              required
-              minLength={7}
-              maxLength={32}
-              pattern="[+0-9 \(\)\-]{7,32}"
-            />
-          </p>
+          <PhoneField />
           {staff ? (
             <p className="field-wide">
               <label htmlFor="contact-email">Email · optional</label>
