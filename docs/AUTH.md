@@ -10,6 +10,8 @@ In SQL Editor run only migrations/202612120001_staff_provisioning.sql, then the 
 
 The operator script now preflights table access before generating a link and reports a fixed stage name on failure. It never prints raw provider errors, staff identities, credentials or links. Restricted invitation/backup directories are excluded from lint and formatting; their ACLs are unchanged.
 
+Owner subsequently reports successful invitation generation. Acceptance initially failed because our token validator assumed 64 hex characters; it now accepts Supabase's actual 56-character SHA-224 hash. Reopen the complete original file link after this fix, because reloading the cleaned address bar loses the in-memory fragment. Use a password of 12–128 characters. The acceptance fix does not require rerunning SQL or regenerating the invitation; provider expiry/single-use checks still apply.
+
 ## Request and authorization flow
 
 Staff login is server-side email/password authentication through the existing Supabase Auth SDK. There is no signup endpoint, client-side Supabase SDK or role-selection form. Every protected operation calls Auth getUser (an authoritative provider request) and reads the current staff_profiles row through the user's RLS-bound client. It checks user ID, known role and active=true. User metadata and cookie payloads are never used to assign roles. Doctor/receptionist roles come only from trusted provisioning.

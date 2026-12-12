@@ -1,5 +1,13 @@
 # Project status
 
+## Invitation hash validation fix — 2026-12-12
+
+Owner reports successful SQL grant execution and a saved invitation file, followed by an acceptance validation error. Fixed an application bug: inviteSchema required 64 lowercase hex characters, while Supabase's SHA-224 invite hashes are 56. Updated safe synthetic unit/HTTP/browser fixtures, added malformed-length/non-hex regressions and clarified missing-token versus password errors. API and architecture documentation now reflect the provider's format. No real token, password or staff identity is stored here.
+
+Checks: 63 unit/integration tests passed; lint, typecheck, formatting and whitespace checks passed. Targeted mocked invitation browser test initially failed against the already-running development server at 127.0.0.1 (fragment not captured within timeout), then passed at the owner's actual localhost origin using a temporary ignored test config. No real invite POST/password operation was made. Production/Worker builds were not rerun over the owner's running dev output; CI/production acceptance remains pending. Existing generated next-env.d.ts dev-type-path changes were preserved and excluded from commits.
+
+Next: owner reopens the complete original invitation URL from the private file (not the cleared address bar), chooses a 12–128 character password and retries. The prior input validation failure occurred before provider verification, so this fix requires no new SQL or invitation regeneration. Do not claim successful hosted acceptance until confirmed. Privacy/region/retention and deployment gates remain unchanged. Two logical commits record this code/API/test fix and documentation handoff; hashes are available in git log after commit.
+
 ## Invitation failure recovery — 2026-12-12
 
 Current work remains feature/supabase-setup. Owner reports Auth signup/anonymous settings and local env configured; the first staff invitation failed. Agent read-only SDK diagnostics verified the service credential's admin Auth access and matching project claim, found an unconfirmed requested Auth account, and confirmed staff_profiles returns a table-permission 403. No local invitation file was present. No secret, email, user ID or invite token is recorded here. No invitation or account was created/retried/deleted by the agent.
