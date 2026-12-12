@@ -12,6 +12,7 @@ for (const key of [
 ])
   env[key] = "";
 env.EMAIL_ENABLED = "false";
+env.APPOINTMENTS_ENABLED = "false";
 env.RUN_LIVE_CMS = "false";
 const build = process.argv.includes("--build");
 const result = spawnSync(

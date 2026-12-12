@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { parseServerEnvironment } from "../validation/environment";
+import type { Database } from "../../types/database";
 
 /** Bypasses RLS. Future callers must validate input and authorization first. */
 export function createServiceClient() {
@@ -8,7 +9,7 @@ export function createServiceClient() {
   if (!env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Invalid environment fields: SUPABASE_SERVICE_ROLE_KEY");
   }
-  return createClient(
+  return createClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.SUPABASE_SERVICE_ROLE_KEY,
     {

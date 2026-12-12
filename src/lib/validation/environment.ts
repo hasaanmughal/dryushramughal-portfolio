@@ -25,8 +25,23 @@ const serverSchema = publicSchema
     EMAIL_ENABLED: z.enum(["true", "false"]).default("false"),
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
+    APPOINTMENTS_ENABLED: z.enum(["true", "false"]).default("false"),
+    BOOKING_ABUSE_SECRET: z.string().optional(),
   })
   .superRefine((env, ctx) => {
+    if (
+      env.APPOINTMENTS_ENABLED === "true" &&
+      (!env.SUPABASE_SERVICE_ROLE_KEY ||
+        !env.TURNSTILE_SECRET_KEY ||
+        !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+        !env.BOOKING_ABUSE_SECRET ||
+        env.BOOKING_ABUSE_SECRET.length < 32)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Booking requires its security configuration",
+        path: ["APPOINTMENTS_ENABLED"],
+      });
     if (
       env.EMAIL_ENABLED === "true" &&
       (!env.RESEND_API_KEY ||
