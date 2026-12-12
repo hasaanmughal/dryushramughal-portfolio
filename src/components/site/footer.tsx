@@ -43,7 +43,7 @@ export function SiteFooter({ name }: { name: string }) {
           <Link href="/about">About</Link>
           <Link href="/services">Services & fees</Link>
           <Link href="/clinics">Clinic locations</Link>
-          <Link href="/book">Appointment requests</Link>
+          <Link href="/#book">Appointment requests</Link>
           <Link href="/testimonials">Patient perspectives</Link>
         </div>
         <div>
