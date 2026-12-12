@@ -1,3 +1,23 @@
+# Hero sizing refinement ? 2026-12-12
+
+Owner requested a full-width heading and larger portrait. Hero heading now scales to its actual container width (15cqi, viewport fallback) and stays on one line instead of stopping at the previous desktop size cap. Dedicated portrait class enlarges the supplied image with responsive dimensions and modest image scaling to compensate for its transparent padding. Mobile has separate sizing; existing reduced-motion handling applies. No asset alteration, schema, API or setup changes. Typecheck, targeted ESLint, formatting/whitespace and isolated offline production build passed. Focused browser assertions passed at 1280/1440/1512px and 390px for single-line title bounds, viewport/panel overflow, Book navigation and reduced motion. Initial mobile check exposed portrait intrinsic-width overflow; constrained portrait grid items to available width and reran successfully. Assertions passed in 3.4s; runner shutdown stopped separately after results due to its existing hang. No Safari/native-Mac or FPS claim.
+
+# Dr Yushra hero personalization ? 2026-12-12
+
+Owner supplied public/images/hero img.png in the main client workspace and specified the exact heading Meet Dr Yushra. Hero now uses that local image with descriptive alt text and priority loading; header/footer name fallback is Dr Yushra when no published CMS name exists. Other profile/CMS photos and claims remain unchanged; no database mutation. Reusable Desktop prototype is deliberately unchanged. Updated existing homepage expectation. Typecheck, targeted ESLint, formatting and whitespace checks passed; no full build or live service test needed for this presentation update.
+
+# Reusable prototype export ? 2026-12-12
+
+Owner requested an independent reusable desktop copy for future client personalization. Created Desktop/doctor/clinic prototype (Windows treats slash as a directory separator), from tracked files at c5e7f30. New copy has fresh AGENTS, README, PROTOTYPE_GUIDE, status/decision/deployment/setup docs and commented GitHub skeleton plus environment checklist. It inherits no source remote/history, provider accounts, approvals, credentials, staff invite links, dependencies, builds or database rows. Booking/email template flags remain false. All nine migrations and application/tests are retained. Source application remains unchanged.
+
+Verification: 218 exported files; all 172 application/test/asset/SQL files byte-identical; nine migrations; package/lock/TypeScript JSON parsed; four new guide links resolved; known original-client identifiers absent; forbidden credential/generated/Git paths absent. No install, new-client build, migrations, live service tests or deployment performed. Future new client must configure independent resources and revalidate current free-tier/commercial/privacy/retention/egress requirements. See the exported PROTOTYPE_GUIDE.md for the next-session read order and module map. Previous c5e7f30 push was confirmed successful.
+
+# Quick laptop layout review ? 2026-12-12
+
+Checked Chromium at 1280x800, 1440x900 and 1512x982 using the isolated offline production artifact. Regression initially caught repeated Book navigation failing to bring the heading into view. Changed header Book and homepage hero CTA to native fragment anchors, retaining Next routing for ordinary pages; repeated clicks now scroll reliably. Focused browser assertions pass for page/panel overflow, navigation bounds, visible booking heading after clicks and reduced-motion scroll/transition suppression. No mail/appointments or provider changes.
+
+WebKit is not installed on this Windows machine; no Safari/macOS performance or frame-rate claim. Existing latest timezone simplification is included in this production build. Build/type compilation passed; targeted lint/whitespace checks follow before commit. Browser assertions completed in 3 seconds; existing local runner shutdown can hang and is stopped after results, separately from assertion success. No full suite or Worker build was run.
+
 # Appointment form simplification ? 2026-12-12
 
 Removed the first display-timezone selector at the owner request. Shared guest/walk-in slot picker and booking receipt now consistently use the selected clinic timezone; UTC API payloads, clinic-local dates, validation and booking security remain unchanged. No migration or environment changes required. Prior homepage commits 0baf110 and 2e9ff4a were confirmed pushed. Validation: typecheck, targeted ESLint, formatting and whitespace checks passed. No new tests or full build for this small control removal; no live emails or appointments were created.

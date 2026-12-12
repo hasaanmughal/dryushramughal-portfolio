@@ -36,16 +36,26 @@ export function SiteHeader({ name }: { name: string }) {
         className={open ? "main-nav is-open" : "main-nav"}
         aria-label="Main navigation"
       >
-        {links.map(([href, label]) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={pathname === href ? "page" : undefined}
-            onClick={() => setOpen(false)}
-          >
-            {label}
-          </Link>
-        ))}
+        {links.map(([href, label]) =>
+          href.includes("#") ? (
+            <a
+              key={href}
+              href={pathname === "/" ? "#book" : href}
+              onClick={() => setOpen(false)}
+            >
+              {label}
+            </a>
+          ) : (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {label}
+            </Link>
+          ),
+        )}
         <Link
           className="button button-outline nav-contact"
           href="/contact"

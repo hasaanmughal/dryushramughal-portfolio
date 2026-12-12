@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { HomeBooking } from "../../components/site/home-booking";
 import { siteContent, recordText } from "../../features/content/site-data";
 import { Icon, Pulse } from "../../components/site/icon";
@@ -40,10 +41,17 @@ export default async function HomePage() {
           <span className="eyebrow hero-eyebrow">
             A place to get to know your doctor
           </span>
-          <h1 className="hero-title">
-            {name ? `Meet ${name}` : "Care. Connection."}
-          </h1>
-          <Portrait profile={profile} className="hero-portrait" />
+          <h1 className="hero-title">Meet Dr Yushra</h1>
+          <div className="portrait hero-portrait hero-portrait-dr">
+            <Image
+              src="/images/hero%20img.png"
+              alt="Dr Yushra"
+              width={900}
+              height={1600}
+              priority
+              unoptimized
+            />
+          </div>
           <div className="hero-caption">
             <span className="small-label">Professional portfolio</span>
             <p>
@@ -52,11 +60,11 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="hero-bottom">
-            <Link
+            <a
               className="button"
               href={
                 process.env.APPOINTMENTS_ENABLED === "true"
-                  ? "/#book"
+                  ? "#book"
                   : "/contact"
               }
             >
@@ -64,7 +72,7 @@ export default async function HomePage() {
                 ? "Request an appointment"
                 : "Contact the clinic"}
               <Icon />
-            </Link>
+            </a>
             <p>
               Get to know your doctor.
               <br />
