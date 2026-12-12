@@ -1,5 +1,7 @@
 # Project status
 
+Brevo setup progress (2026-12-12): presence-only checks now confirm BREVO_API_KEY and EMAIL_FROM saved in ignored .env.local. Consolidated duplicate EMAIL_ENABLED entries to one false value, preserving credentials without display. Local booking flag remains true for the approved synthetic test. Owner explicitly confirms migration 006 and its verifier have NOT run; apply only 006 once next, then verify-booking-email.sql. No send, hosted OTP state or booking success is claimed. Prior five commits through 9e1644e are now confirmed pushed successfully by Git output. Earlier missing-key/publication-pending notes are superseded.
+
 ## Current handoff — mandatory booking OTP via Brevo
 
 2026-12-12. Owner explicitly selected their Gmail sender, mandatory email verification before guest submission, and Brevo. Updated AGENTS.md with this owner amendment, superseding optional Resend/email-independent guest bookings. Staff walk-ins retain optional email. Added incremental migration 006 (private HMAC digest/counter/proof state, service-only issuance/check/invalidation RPCs, atomic proof consumption in booking), strict request/verify APIs, mandatory guest input schema/handler, server-only Brevo HTTPS adapter, email configuration validation and form controls. No new dependency, patient account, paid resource, inquiry/inbox workflow or clinical field was introduced.
