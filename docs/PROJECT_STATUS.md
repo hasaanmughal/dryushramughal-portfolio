@@ -1,3 +1,9 @@
+# Reusable prototype export ? 2026-12-12
+
+Owner requested an independent reusable desktop copy for future client personalization. Created Desktop/doctor/clinic prototype (Windows treats slash as a directory separator), from tracked files at c5e7f30. New copy has fresh AGENTS, README, PROTOTYPE_GUIDE, status/decision/deployment/setup docs and commented GitHub skeleton plus environment checklist. It inherits no source remote/history, provider accounts, approvals, credentials, staff invite links, dependencies, builds or database rows. Booking/email template flags remain false. All nine migrations and application/tests are retained. Source application remains unchanged.
+
+Verification: 218 exported files; all 172 application/test/asset/SQL files byte-identical; nine migrations; package/lock/TypeScript JSON parsed; four new guide links resolved; known original-client identifiers absent; forbidden credential/generated/Git paths absent. No install, new-client build, migrations, live service tests or deployment performed. Future new client must configure independent resources and revalidate current free-tier/commercial/privacy/retention/egress requirements. See the exported PROTOTYPE_GUIDE.md for the next-session read order and module map. Previous c5e7f30 push was confirmed successful.
+
 # Quick laptop layout review ? 2026-12-12
 
 Checked Chromium at 1280x800, 1440x900 and 1512x982 using the isolated offline production artifact. Regression initially caught repeated Book navigation failing to bring the heading into view. Changed header Book and homepage hero CTA to native fragment anchors, retaining Next routing for ordinary pages; repeated clicks now scroll reliably. Focused browser assertions pass for page/panel overflow, navigation bounds, visible booking heading after clicks and reduced-motion scroll/transition suppression. No mail/appointments or provider changes.
