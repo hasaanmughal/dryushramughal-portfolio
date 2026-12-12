@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-12 — Mandatory guest OTP through Brevo
+
+Context: owner has no domain, selected their Gmail sender, made email verification mandatory before guest booking, then explicitly chose Brevo. This overrides the original optional Resend/non-dependent email design; unrelated Phase 5 work remains deferred.
+
+Decision: use Free Brevo transactional HTTPS API, with owner-verified sender/API key configured privately. Provider may rewrite Gmail From addresses; no domain purchase or permanent deliverability assumption. Use random six-digit codes with ten-minute expiry, five persistent attempts, cooldown/per-email/global budgets, HMAC-only database email/code metadata and one-use Turnstile hashes. Exchange a valid code for an opaque 256-bit memory-only proof; consume its digest atomically with booking, preserving conflicts and identical retries. Staff walk-ins are exempt. Fail closed when disabled/misconfigured/provider unavailable. Do not create patient accounts or subscribe recipients.
+
+Consequences: guest contact email becomes mandatory; outages/limits stop new guest bookings. New incremental migration 006 preserves prior migrations and does not change gates. Owner must create/verify Brevo account/sender, save secrets and apply/verify migration before approved synthetic sends. No live emails, provisioning or hosted migration are implied by implementation. Provider privacy/log-retention and actual inbox delivery remain release blockers. Details and sources: BOOKING_EMAIL.md.
+
+## 2026-12-12 — Owner-selected 24h expiry and genuine local concurrency acceptance
+
+Context: owner asked to finish remaining Phase 4 work, chose 24h expiry and identified region ap-northeast-1. Browser host is unavailable; the restored SQL Editor cannot be captured. Official PostgreSQL 18 binaries were discovered locally.
+Decision: incremental migration 005 preserves published migration 004, moves implementations into private functions and adds checked wrappers for on-access expiry. Cancel requested rows at age>=24h, preserve confirmed rows, append one system expiry event/audit, and keep contact retention separate. Process bounded batches under the same lock without paid jobs. Staff reads also invoke expiry. Generate the missing local HMAC secret directly into ignored .env.local, keeping application booking false and never printing it. Owner performs hosted SQL in the existing preferred SQL Editor workflow.
+Consequences: new expiry boundary/idempotency/role tests pass. An isolated localhost-only PostgreSQL 18.1 cluster with separate psql connections passed nine transaction-race/DST checks, then stopped and removed its own generated data. Existing PostgreSQL installations/servers were untouched. Initial Windows inherited-pipe/service-environment issues in the manual harness were corrected and owned test artifacts cleaned before the successful run. This is not hosted Auth/PostgREST/Turnstile/Worker proof. Tokyo location is recorded, but patient-use/privacy/retention approval and real Turnstile keys remain outstanding; no billing, booking activation or deployment.
+
 ## 2026-12-12 — Publish accumulated work before hosted migration
 
 Context: owner explicitly requested committing the completed work before running the Phase 4 migration/verifier, lifting the earlier Git hold.

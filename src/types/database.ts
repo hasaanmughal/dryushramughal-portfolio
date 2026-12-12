@@ -562,9 +562,23 @@ export type Database = {
       };
       cms_schema_version: { Args: Record<string, never>; Returns: number };
       consume_booking_limit: { Args: { p_key: string }; Returns: boolean };
+      expire_appointment_requests: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      invalidate_booking_email: { Args: { p_id: string }; Returns: undefined };
       record_media_event: {
         Args: { action: string; resource_id: string };
         Returns: undefined;
+      };
+      request_booking_email: {
+        Args: {
+          p_id: string;
+          p_email_hash: string;
+          p_code_hash: string;
+          p_challenge_hash: string;
+        };
+        Returns: boolean;
       };
       reschedule_appointment: {
         Args: {
@@ -575,6 +589,15 @@ export type Database = {
           p_revision: string;
         };
         Returns: Json;
+      };
+      verify_booking_email: {
+        Args: {
+          p_id: string;
+          p_email_hash: string;
+          p_code_hash: string;
+          p_proof_hash: string;
+        };
+        Returns: boolean;
       };
     };
   };

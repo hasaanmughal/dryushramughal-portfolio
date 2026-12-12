@@ -1,6 +1,16 @@
 # API contracts
 
+## Owner amendment: mandatory guest email verification
+
+2026-12-12. See [BOOKING_EMAIL.md](BOOKING_EMAIL.md). Earlier optional-email contracts below are superseded for guest bookings only. POST `/api/v1/appointments/email/request` accepts strict `{email,turnstile_token}`, returns 202 `{data:{id,expires_in:600,resend_after:60}}` after provider acceptance. POST `/api/v1/appointments/email/verify` accepts strict `{email,id,code}` (six-digit string preserving leading zeros), returns `{data:{proof}}` only after valid, unexpired, attempt-limited verification. Responses use private/no-store headers. No code, email or internal hash is returned. Origin checks apply; no patient login is created.
+
+POST `/api/v1/appointments` now requires non-null `contact_email`, UUID `email_verification_id` and 64-character hex `email_verification_proof` in addition to prior fields, fresh Turnstile and Idempotency-Key. Internal hash fields remain forbidden by strict schema. SQL consumes verification with the successful transaction; failed slot allocation preserves it. A proof cannot authorize another idempotency key. Staff walk-ins keep their existing optional-email contract. Codes/proofs are memory-only and must never go in URLs, analytics or logs. Email-disabled/provider errors block guest submission.
+
+New safe errors: EMAIL_UNAVAILABLE (503), INVALID_EMAIL_CODE (400), EMAIL_VERIFICATION_REQUIRED (400), RATE_LIMITED (429 with Retry-After:60 for code requests). SQL service-only RPCs request_booking_email/verify_booking_email/invalidate_booking_email never grant public/staff access or return codes. New migration 006 and verification script are manual, once-only hosted steps.
+
 ## Implemented Phase 4 scheduling
+
+Expiry update: requested appointments automatically cancel after 24h at the next scheduling access, with `expired` history events. Availability and appointment RPCs process expiry under the global lock; authenticated staff GETs invoke the active-staff-only `expire_appointment_requests()` RPC before reading. Confirmed appointments do not expire. Processing is bounded (500/call) and lazy; no exact wall-clock job is implied. Existing API response shapes are unchanged. Apply migration 005 after 004 before using these updated handlers. Expiry does not create a public cancellation/lookup endpoint or grant reference-based access.
 
 All mutations require JSON, exact Origin and <=8 KiB bodies. Guest/staff appointment writes default off at both application and database layers. Public slot reads contain UTC intervals and timezone only, never contacts. Staff endpoints require current active doctor/receptionist; availability mutations require doctor. All scheduling responses are private/no-store/no-referrer/noindex. See SCHEDULING.md for transaction rules, approval gates and operational limits.
 

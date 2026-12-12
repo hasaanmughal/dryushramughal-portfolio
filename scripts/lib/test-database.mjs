@@ -1,11 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 
-/** Disposable PostgreSQL for migrations/types/tests, with Supabase system stubs. */
-export async function migratedTestDatabase() {
-  const db = new PGlite();
-  try {
-    await db.exec(`
+export const syntheticProviderSql = `
       create role anon nologin;
       create role authenticated nologin;
       create role service_role nologin bypassrls;
@@ -21,7 +17,13 @@ export async function migratedTestDatabase() {
       alter table storage.objects enable row level security;
       grant usage on schema storage to anon, authenticated;
       grant select, insert, update, delete on storage.objects to authenticated;
-    `);
+    `;
+
+/** Disposable PostgreSQL for migrations/types/tests, with Supabase system stubs. */
+export async function migratedTestDatabase() {
+  const db = new PGlite();
+  try {
+    await db.exec(syntheticProviderSql);
     for (const file of (await readdir("supabase/migrations"))
       .filter((file) => file.endsWith(".sql"))
       .sort()) {

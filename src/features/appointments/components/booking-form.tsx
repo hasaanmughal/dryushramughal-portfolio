@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { bookingSchema, bookingReceipt } from "../schemas";
 import { SlotPicker, type Choice } from "./slot-picker";
 import { TurnstileWidget } from "./turnstile-widget";
+import { EmailVerification, type VerifiedEmail } from "./email-verification";
 export function BookingForm({
   clinics,
   services,
@@ -25,6 +26,13 @@ export function BookingForm({
   > | null>(null);
   const submission = useRef({ payload: "", key: "" });
   const [receiptZone, setReceiptZone] = useState("Asia/Karachi");
+  const [verifiedEmail, setVerifiedEmail] = useState<VerifiedEmail | null>(
+    null,
+  );
+  function resetChallenge() {
+    setToken("");
+    setRevision((value) => value + 1);
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !enabled) return;
@@ -56,6 +64,14 @@ export function BookingForm({
       setMessage("Complete the security check before submitting.");
       return;
     }
+    if (
+      !staff &&
+      (!verifiedEmail ||
+        parsed.data.contact_email?.toLowerCase() !== verifiedEmail.email)
+    ) {
+      setMessage("Verify your email address before sending this request.");
+      return;
+    }
     const payload = JSON.stringify(parsed.data);
     if (submission.current.payload !== payload)
       submission.current = { payload, key: crypto.randomUUID() };
@@ -71,12 +87,22 @@ export function BookingForm({
             "Idempotency-Key": submission.current.key,
           },
           body: JSON.stringify(
-            staff ? parsed.data : { ...parsed.data, turnstile_token: token },
+            staff
+              ? parsed.data
+              : {
+                  ...parsed.data,
+                  contact_email: verifiedEmail!.email,
+                  turnstile_token: token,
+                  email_verification_id: verifiedEmail!.id,
+                  email_verification_proof: verifiedEmail!.proof,
+                },
           ),
         },
       );
       const result = await response.json();
       if (!response.ok) {
+        if (result.error?.code === "EMAIL_VERIFICATION_REQUIRED")
+          setVerifiedEmail(null);
         setMessage(
           result.error?.message ??
             "The request could not be saved. Please try again.",
@@ -127,8 +153,15 @@ export function BookingForm({
         </p>
         <p>
           Keep this reference privately. It does not provide access or
-          cancellation rights. No email is required for this confirmation.
+          cancellation rights. This on-screen receipt records your submission.
         </p>
+        {!staff && (
+          <p>
+            Unconfirmed requests expire 24 hours after the first submission.
+            This receipt records the original request; it is not a live status
+            check. Contact the clinic if you are unsure about confirmation.
+          </p>
+        )}
       </section>
     );
   return (
@@ -165,16 +198,24 @@ export function BookingForm({
               pattern="[+0-9 \(\)\-]{7,32}"
             />
           </p>
-          <p className="field-wide">
-            <label htmlFor="contact-email">Email · optional</label>
-            <input
-              id="contact-email"
-              name="contact_email"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
+          {staff ? (
+            <p className="field-wide">
+              <label htmlFor="contact-email">Email · optional</label>
+              <input
+                id="contact-email"
+                name="contact_email"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+              />
+            </p>
+          ) : (
+            <EmailVerification
+              token={token}
+              onChallengeUsed={resetChallenge}
+              onVerified={setVerifiedEmail}
             />
-          </p>
+          )}
         </div>
         {!staff && enabled && siteKey && (
           <TurnstileWidget
