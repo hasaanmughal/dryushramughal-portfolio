@@ -9,6 +9,7 @@ const links = [
   ["/about", "About"],
   ["/#book", "Book"],
   ["/services", "Services"],
+  ["/case-studies", "Case Studies"],
   ["/resources", "Explore"],
 ] as const;
 export function SiteHeader({ name }: { name: string }) {
