@@ -7,7 +7,7 @@ import { Icon } from "./icon";
 const links = [
   ["/", "Home"],
   ["/about", "About"],
-  ["/blog", "Blog"],
+  ["/book", "Book"],
   ["/services", "Services"],
   ["/resources", "Explore"],
 ] as const;

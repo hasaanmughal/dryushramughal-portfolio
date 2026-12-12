@@ -1,5 +1,7 @@
 # Project status
 
+Navbar update (2026-12-12): owner requested replacing Blog with Book. Shared desktop/mobile header link now reads Book and routes to /book, retaining existing active-page and menu-close behavior. Blog content/footer routes remain available. This is a single navigation-label/destination change; no schema or API change. OTP presentation commits through 1145248 were confirmed pushed. Targeted lint/format/whitespace checks passed; no new test or full build is needed for this reversible link edit.
+
 ## Latest OTP presentation fix
 
 2026-12-12. Owner reports OTP successfully verified, then requested fixing crowded/overlapping verification controls and formatting the email. This is owner-reported delivery/verification success, not agent-observed booking creation. Added a labelled verification card with consistent margins/gaps, email field/notes/actions separation, code and verify button side-by-side with a 12px gap, and single-column full-width actions below 600px. Added Required/Verified badge controlled by the parent's proof state so rejected/expired proofs clear success styling. No expiry/attempt/abuse policy changes.
