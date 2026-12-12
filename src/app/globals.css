@@ -3130,3 +3130,28 @@ label {
 .home-booking-aside .booking-photo img {
   object-position: 65% 55%;
 }
+
+.profile-biography {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+.profile-contact-heading {
+  margin-top: 28px;
+}
+.profile-contact {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.profile-contact a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.profile-commitment {
+  max-width: 900px;
+  font-size: 1.15rem;
+  line-height: 1.8;
+}

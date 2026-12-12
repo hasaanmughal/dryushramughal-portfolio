@@ -1,3 +1,4 @@
+import { doctorDetails } from "../../../features/profile/personalization";
 import {
   siteContent,
   siteProfile,
@@ -24,8 +25,8 @@ export default async function ContactPage({
   ]);
   // Query strings are untrusted: show only a matching published service, never raw input.
   const selected = services.items.find((row) => row.id === query.service);
-  const phone = recordText(profile, "public_phone"),
-    email = recordText(profile, "public_email");
+  const phone = recordText(profile, "public_phone") || doctorDetails.phone,
+    email = recordText(profile, "public_email") || doctorDetails.email;
   return (
     <main id="main-content" className="container page-main">
       <PageIntro label="Let’s connect" title="A clear way to reach out.">
@@ -59,7 +60,10 @@ export default async function ContactPage({
             </p>
           )}
           {phone && (
-            <a className="contact-detail" href={`tel:${phone}`}>
+            <a
+              className="contact-detail"
+              href={`tel:${recordText(profile, "public_phone") || doctorDetails.phoneHref}`}
+            >
               <Icon name="phone" />
               <span>{phone}</span>
               <Icon />
@@ -72,6 +76,7 @@ export default async function ContactPage({
               <Icon />
             </a>
           )}
+          <p>{doctorDetails.location}</p>
           {!phone && !email && (
             <p>
               Public contact details will appear here once published. Check the

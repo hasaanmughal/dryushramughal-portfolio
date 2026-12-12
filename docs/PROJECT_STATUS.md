@@ -1,3 +1,7 @@
+# Owner-supplied professional profile copy - 2026-12-12
+
+Added Dr Yushra public introduction, biography, qualifications (FCPS-II explicitly In Training, Prosthodontics), experience, commitment, Lahore location and contact details supplied by owner. Central personalization module supplies empty-CMS fallbacks; published CMS biography/contact/qualification/experience records still take precedence. About page uses supplied headings and about photo; homepage summary and contact/booking contact fallbacks use the same public details. Phone displays local format and links internationally. No invented dates, completed fellowship claim, database writes, Brevo sender change or prototype modification. Static owner copy is intentionally independent of CMS publish/unpublish; remove/update it in personalization.ts to withdraw those fallbacks. Typecheck, targeted ESLint, formatting and whitespace checks passed. No new tests, full build, hosted mutation or deployment verification for this public copy update.
+
 # Updated booking photo ? 2026-12-12
 
 Owner replaced booking-section JPG and explicitly requested no typechecks. Inspected updated asset (960x799), adjusted intrinsic height and versioned image URL to refresh cached copies. Existing placement, alt text and crop retained. No typecheck, tests or build run for this asset replacement; no database, API or prototype changes.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { doctorDetails } from "../../features/profile/personalization";
 import { HomeBooking } from "../../components/site/home-booking";
 import { siteContent, recordText } from "../../features/content/site-data";
 import { Icon, Pulse } from "../../components/site/icon";
@@ -30,7 +31,7 @@ export default async function HomePage() {
       ).map((resource) => siteContent(resource)),
     );
   const profile = profiles.items[0] ?? null;
-  const name = recordText(profile, "display_name");
+  const name = recordText(profile, "display_name") || doctorDetails.name;
   const fees = services.items.filter((row) => typeof row.fee_pkr === "number");
   return (
     <main id="main-content">
@@ -109,7 +110,7 @@ export default async function HomePage() {
             <h2>About{name ? ` ${name}` : " your doctor"}</h2>
             <p className="about-statement">
               {recordText(profile, "biography").slice(0, 420) ||
-                "A little understanding makes the next step feel easier. Explore professional background, clinic information and published insights, all in one place."}
+                doctorDetails.summary}
             </p>
             <Link className="button" href="/about">
               More about me
