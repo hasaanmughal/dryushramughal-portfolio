@@ -24,6 +24,8 @@ Email disabled, missing key/sender, provider failure or quota exhaustion blocks 
 
 ## Manual setup
 
+Troubleshooting: if the UI reports a safe send failure, inspect Brevo authentication before retrying sends. On 2026-12-12 a read-only account probe returned HTTP401 with a key-not-found classification. A prefix alone does not prove a complete valid key. Owner must generate/copy a complete active API key (not its masked dashboard display or SMTP key), replace BREVO_API_KEY privately, save and restart. Do not log raw provider responses; they may contain private identifiers. Check unexpected-IP restrictions only when the classified provider response indicates them; do not disable security controls as a generic fix. No automatic billing/provider fallback or unauthenticated sending is permitted.
+
 1. Owner creates/uses a Brevo Free account, accepts its terms themselves and completes account/transactional activation checks. No billing.
 2. Settings → Senders, Domains & Dedicated IPs → Senders: add the owner mailbox and complete Brevo's verification email. Labels may vary.
 3. SMTP & API → API Keys: create a server API key, not SMTP credentials. Save locally/hosting secret storage, never chat or Git:
