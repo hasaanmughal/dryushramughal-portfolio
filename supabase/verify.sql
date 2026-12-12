@@ -63,6 +63,10 @@ begin
   if has_function_privilege('anon', 'private.staff_role()', 'EXECUTE') then
     raise exception 'Anonymous staff-role lookup is unexpectedly executable';
   end if;
+  if not has_table_privilege('service_role', 'public.staff_profiles', 'SELECT')
+    or not has_table_privilege('service_role', 'public.staff_profiles', 'INSERT') then
+    raise exception 'Trusted staff provisioning SELECT/INSERT grants are missing';
+  end if;
 end;
 $$;
 

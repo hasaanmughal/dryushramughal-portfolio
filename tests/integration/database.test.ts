@@ -13,7 +13,7 @@ const outsider = "00000000-0000-4000-8000-000000000103";
 
 /** Always roll back identity changes, writes and failures between policy probes. */
 async function asRole(
-  role: "anon" | "authenticated",
+  role: "anon" | "authenticated" | "service_role",
   user: string | null,
   sql: string,
 ) {
@@ -49,6 +49,7 @@ beforeAll(async () => {
   await db.exec(`
     create role anon nologin;
     create role authenticated nologin;
+    create role service_role nologin bypassrls;
     create schema auth;
     create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
@@ -82,6 +83,33 @@ afterAll(async () => {
 });
 
 describe("migrations and database invariants", () => {
+  it("gives trusted provisioning lookup/insert access without update/delete access", async () => {
+    const inserted = await asRole(
+      "service_role",
+      null,
+      `insert into public.staff_profiles (id, role, active) values ('${outsider}', 'receptionist', true) returning id`,
+    );
+    expect(inserted.rows).toHaveLength(1);
+    expect(
+      (
+        await asRole(
+          "service_role",
+          null,
+          "select id from public.staff_profiles",
+        )
+      ).rows.length,
+    ).toBeGreaterThan(0);
+    await expect(
+      asRole(
+        "service_role",
+        null,
+        "update public.staff_profiles set active = false",
+      ),
+    ).rejects.toThrow("permission denied");
+    await expect(
+      asRole("service_role", null, "delete from public.staff_profiles"),
+    ).rejects.toThrow("permission denied");
+  });
   it("passes the owner-facing read-only hosted schema verification", async () => {
     const results = await db.exec(readFileSync("supabase/verify.sql", "utf8"));
     expect(
