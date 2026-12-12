@@ -1,5 +1,7 @@
 # Phase 4 scheduling
 
+Owner amendment (2026-12-12): guest booking now requires verified email through Brevo. Earlier optional-email fields and email-independent booking statements below are superseded for guests, while staff walk-ins keep optional email. Migration 006 adds private verification state and atomic consumption; it is not yet owner-applied. See BOOKING_EMAIL.md for setup, privacy, free-tier limits, retry behavior and API contracts. Live Turnstile client widget Success was observed; server-side email/booking acceptance remains pending. Both booking gates were temporarily owner-enabled for synthetic testing only.
+
 Runtime implementation and validation are local. Do not accept real patient data or enable booking until the owner resolves region/privacy/provider/retention, stale-request handling and operating acceptance. On 2026-12-12 the owner lifted the Git deferral and requested committing the accumulated frontend and scheduling work before hosted migration. Preserve separate logical commits for frontend, database, APIs, tests and documentation; migration application and booking activation remain pending.
 
 ## Database and transaction boundary

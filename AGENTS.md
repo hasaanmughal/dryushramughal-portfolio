@@ -1,6 +1,8 @@
 # AGENTS.md — Doctor Portfolio & Appointment Management
 
 ## 1. Mission and permanent constraints
+Owner amendment (2026-12-12): guest appointment bookings require email OTP verification before submission. Use Brevo's Free transactional HTTPS API with an owner-verified sender, including the owner's Gmail sender configuration; no domain purchase, Gmail API, SMTP dependency or paid fallback. This supersedes the optional Resend/email-independent guest-booking statements below. Staff walk-ins remain staff-authorized and do not require a visitor OTP. Email disabled, provider failure or exhausted quota must fail closed for new guest bookings. Brevo may rewrite free-address senders to a provider-owned domain; account acceptance and live deliverability must be verified before launch. All existing cost/privacy constraints remain in force. Only the booking verification workstream is authorized; unrelated Phase 5 features are not implied.
+
 Build a low-traffic professional website for one doctor, supporting multiple clinic locations, guest appointment requests and a protected CMS. Target recurring infrastructure cost: PKR 0. Never activate billing or introduce paid services without explicit owner approval. Verify current free-tier limits, commercial-use terms and deployment compatibility before provisioning. Stop and document any cost or privacy blocker. Do not assume free services are suitable for clinical records.
 
 The owner controls visual design. Use accessible, minimal functional placeholders until design instructions arrive. Do not impose a visual theme. Do not invent doctor credentials, reviews or medical claims.

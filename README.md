@@ -1,5 +1,7 @@
 # Doctor Portfolio & Appointment Management
 
+Guest email verification is now mandatory by owner instruction, using Brevo Free rather than optional Resend. See [booking email setup](docs/BOOKING_EMAIL.md) for new migration 006, verified sender/API key setup, free-address sender rewriting, limits and remaining hosted acceptance. No live email or patient booking is enabled by installing this code.
+
 Single-doctor modular monolith. Phases 0–3 provide the foundation, invite-only staff access and public content/CMS. No real patient use or deployment is authorized. Booking remains Phase 4.
 
 Phase 4 is now implemented locally: [scheduling guide](docs/SCHEDULING.md), `/book`, `/admin/appointments` and `/admin/availability`. Booking stays disabled at application and database layers until setup and approval; no real patient use is authorized. This update supersedes the earlier scheduling-paused frontend handoff.
