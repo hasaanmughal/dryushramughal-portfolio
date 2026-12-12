@@ -1,4 +1,6 @@
 import { staffForPage } from "../../../../../features/auth/server";
+import Link from "next/link";
+import { Icon } from "../../../../../components/site/icon";
 import {
   contentDefinitions,
   contentResourceNames,
@@ -9,19 +11,24 @@ export default async function ContentIndex() {
     <main>
       <h1>Public content</h1>
       <p>Create drafts, review verified facts, then publish when ready.</p>
-      <ul>
+      <div className="cms-area-grid">
         {contentResourceNames.map((resource) => (
-          <li key={resource}>
-            <a href={`/admin/content/${resource}`}>
-              {contentDefinitions[resource].title}
-            </a>
-          </li>
+          <Link key={resource} href={`/admin/content/${resource}`}>
+            <span className="eyebrow">Content area</span>
+            <h2>{contentDefinitions[resource].title}</h2>
+            <p>{contentDefinitions[resource].help}</p>
+            <Icon />
+          </Link>
         ))}
-        <li>
-          <a href="/admin/media">Public professional images</a>
-        </li>
-      </ul>
-      <a href="/admin">Staff dashboard</a>
+        <Link href="/admin/media">
+          <span className="eyebrow">Image library</span>
+          <h2>Professional images</h2>
+          <p>
+            Approved public assets only. Manage your profile photo and library.
+          </p>
+          <Icon />
+        </Link>
+      </div>
     </main>
   );
 }

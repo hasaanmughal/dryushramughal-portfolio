@@ -8,6 +8,7 @@ export function AuthForm({ invite = false }: { invite?: boolean }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   useEffect(() => {
     if (!invite) return;
     // The invitation is a fragment, never an HTTP query parameter or analytics URL.
@@ -76,13 +77,22 @@ export function AuthForm({ invite = false }: { invite?: boolean }) {
         <input
           id="password"
           name="password"
-          type="password"
+          type={showPassword ? "text" : "password"}
           autoComplete={invite ? "new-password" : "current-password"}
           minLength={invite ? 12 : 1}
           maxLength={128}
           required
         />
       </p>
+      <button
+        className="password-toggle"
+        type="button"
+        aria-controls="password"
+        aria-pressed={showPassword}
+        onClick={() => setShowPassword(!showPassword)}
+      >
+        {showPassword ? "Hide password" : "Show password"}
+      </button>
       {invite && (
         <p>
           Open the invitation provided by the site owner. If it has expired,

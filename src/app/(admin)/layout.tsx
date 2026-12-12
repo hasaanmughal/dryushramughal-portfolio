@@ -1,0 +1,8 @@
+import type { ReactNode } from "react";
+export default function AdminGroupLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return <div className="admin-site">{children}</div>;
+}
