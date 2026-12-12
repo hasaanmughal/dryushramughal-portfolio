@@ -1,20 +1,47 @@
 import { z } from "zod";
 
+const deploymentUrl = z.url().refine((value) => {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" ||
+      (url.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))
+    );
+  } catch {
+    return false;
+  }
+});
 const publicSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_URL: deploymentUrl,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
-  NEXT_PUBLIC_SITE_URL: z.url(),
+  NEXT_PUBLIC_SITE_URL: deploymentUrl,
 });
 const serverSchema = publicSchema
   .extend({
-    SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
-    TURNSTILE_SECRET_KEY: z.string().min(1),
+    SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
+    TURNSTILE_SECRET_KEY: z.string().optional(),
     EMAIL_ENABLED: z.enum(["true", "false"]).default("false"),
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
+    APPOINTMENTS_ENABLED: z.enum(["true", "false"]).default("false"),
+    BOOKING_ABUSE_SECRET: z.string().optional(),
   })
   .superRefine((env, ctx) => {
+    if (
+      env.APPOINTMENTS_ENABLED === "true" &&
+      (!env.SUPABASE_SERVICE_ROLE_KEY ||
+        !env.TURNSTILE_SECRET_KEY ||
+        !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+        !env.BOOKING_ABUSE_SECRET ||
+        env.BOOKING_ABUSE_SECRET.length < 32)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Booking requires its security configuration",
+        path: ["APPOINTMENTS_ENABLED"],
+      });
     if (
       env.EMAIL_ENABLED === "true" &&
       (!env.RESEND_API_KEY ||
@@ -49,3 +76,7 @@ export const parsePublicEnvironment = (
 export const parseServerEnvironment = (
   input: Record<string, string | undefined>,
 ) => validated(serverSchema, input);
+
+// Phase 2 needs only public Supabase credentials; privileged/guest integrations
+// validate their own keys when used instead of making login depend on them.
+export const parseAuthEnvironment = parsePublicEnvironment;

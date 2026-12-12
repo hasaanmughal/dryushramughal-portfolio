@@ -1,6 +1,20 @@
 # Deployment and operating constraints
 
-No services created, billing activated, credentials supplied or deployments performed. Deployment is Phase 7 and requires owner authorization. Target recurring cost: PKR 0. Use workers.dev HTTPS and Supabase's default project URL. No custom domain, paid APIs, R2 bucket, KV, queues or paid fallback.
+## Phase 4 rollout boundary
+
+Local Phase 4 verification: Next/OpenNext builds passed and dry-run Worker size is 1513.50 KiB gzip (conservative budget 3072 KiB). Only ASSETS is bound; no paid runtime resources were added or deployment performed. The known Windows/experimental Node Proxy warnings remain. Production CPU, authenticated Worker scheduling and actual Turnstile/PostgREST/concurrent-connection acceptance are still pending.
+
+Apply only 202612120004_scheduling_transactions.sql once, then verify-scheduling.sql via the owner's trusted SQL Editor workflow. No hosted execution is claimed by the agent. Both APPOINTMENTS_ENABLED and private.scheduling_settings.enabled default false. Keep both false pending privacy/region/retention/provider approval, stale-request policy, synthetic hosted Turnstile/PostgREST and independent-connection concurrency acceptance. See SCHEDULING.md for exact activation/rollback, strict limits and local test evidence. Configure Turnstile public/server keys, existing server-only service key and a random BOOKING_ABUSE_SECRET privately; never send secrets in chat. No extra paid or hosted resource is required; no booking activation, billing or deployment is performed by this implementation.
+
+## Phase 3 update — 2026-12-12
+
+Owner confirmed one-time SQL Editor execution of `202612120002_cms_audit.sql` and `202612120003_professional_media.sql`. The latter creates a public professional-assets bucket within existing Supabase Free storage: JPEG/PNG/WebP, 5 MiB/object, doctor-only object management. Do not enable paid image transformations or billing. Uploaded bytes/egress consume existing quotas; delete unused professional assets deliberately and monitor the dashboard. This is not a private medical-media service. See CMS.md for immediate public visibility, signature-check limitations, reference races and audit failure recovery.
+
+Hosted synthetic acceptance passed 30 API/Storage checks with complete tracked fixture cleanup; the separate live CMS browser check passed create/edit/delete and fee-zero preservation. Full generated application types now come from local migrated PostgreSQL, with eight hosted zero-row column checks; replace the earlier pending-type instruction below with this implemented workflow, while retaining drift review and CLI migration-ledger reconciliation before deployment. Staff invitation/login/refresh acceptance is recorded in AUTH.md. Historical foundation-only statements below do not describe the current CMS bucket.
+
+Phase 3 Next production and OpenNext builds pass; compressed dry-run Worker size is 1358.43 KiB against the conservative 3072 KiB budget. No deployment occurred. The adapter still warns about Windows and experimental Node Proxy support; authenticated deployed-Worker refresh/runtime/CPU acceptance remains required. No new production dependencies, account plans, billing, hosting bindings or paid services were added. Region, commercial/privacy/retention and backup/restore gates remain unresolved; public professional content testing does not approve patient use.
+
+Owner reports a new empty Supabase Free project at bxjwtpocjikxebvmymkw.supabase.co; region is not recorded, and no agent SQL execution or credential configuration has occurred. No application hosting, billing activation or deployment was performed. Deployment is Phase 7 and requires owner authorization. Phase 2 staff-auth implementation is complete locally, with live provider acceptance pending; see [AUTH.md](AUTH.md). Follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md) for the owner-selected SQL Editor setup. Target recurring cost: PKR 0. Use workers.dev HTTPS and Supabase's default project URL. No custom domain, paid APIs, R2 bucket, KV, queues or paid fallback.
 
 ## Compatibility review — 2026-12-11
 
@@ -24,12 +38,20 @@ Requested appointments never expire automatically in this foundation. Before boo
 ## Manual configuration after approval
 
 1. Confirm terms, region/privacy/retention, free accounts and quotas; do not activate billing.
-2. Create Supabase Free project in approved region. Disable public Auth signup; invite-only provisioning and staff roles are Phase 2. Do not expose private schema through PostgREST.
+2. Create Supabase Free project in approved region. Disable public Auth signup, anonymous sign-ins and unused providers; follow AUTH.md for trusted operator invitations, current staff roles and deactivation. No SMTP/email service is needed for operator-generated invite links. Do not expose private schema through PostgREST.
 3. Apply ordered migrations using trusted operator tooling to a disposable staging database first. Never run synthetic seed on production. Generate database TypeScript types against the migrated Supabase instance before feature data access is added.
-4. Configure secrets outside chat and Git: `.env.local` locally; hosting secret management in production. Public build variables need to be available during build. Never place service-role or Turnstile secrets under NEXT_PUBLIC. `.dev.vars` is ignored for local Worker preview. No placeholder secrets are created.
+4. Configure secrets outside chat and Git: `.env.local` locally; hosting secret management in production. Staff runtime requires Supabase URL/publishable key and exact site origin, with HTTPS outside localhost. The service key is needed only by trusted operator/privileged integrations; Turnstile/Resend are not login dependencies. Public build variables need to be available during build. Never place service-role or Turnstile secrets under NEXT_PUBLIC. `.dev.vars` is ignored for local Worker preview. No real credentials are created or printed.
 5. Obtain Turnstile keys for approved hostnames when guest forms are implemented. Keep EMAIL_ENABLED=false without an existing verified sender/domain. Keep logs and analytics free of contacts, tokens and messages.
 6. Run all checks plus `npm run build:worker` and `npm run check:worker-size`. The latter enforces the conservative 3 MiB budget and fails if size cannot be parsed. Baseline dry run measured 875.79 KiB gzip; local Worker preview returned HTTP 200 with the placeholder. Confirm size again as features are added; production CPU and quota behavior remain unverified. OpenNext recommends Linux/WSL for Windows build issues; CI uses Linux. Preview (`npm run preview:worker`) is local, deployment needs separate explicit authorization.
 7. Upload/media policies are Phase 3: public professional assets only, MIME/size limits and doctor-only writes. No bucket is provisioned in this foundation.
+
+## Phase 2 Worker checks and release gate
+
+Update 2026-12-12: local Next dev plus hosted Supabase passed 22 live role/session checks with disposable synthetic accounts, all cleaned up. The owner also confirms the real doctor's invitation/password login lifecycle. See AUTH.md for the manual command and exact evidence boundary. This does not replace authenticated refresh checks in the generated/deployed Worker; its experimental adapter warning remains a release gate.
+
+The Phase 2 generated bundle is 1305.41 KiB gzip, within the conservative 3072 KiB limit. Local Wrangler preview with synthetic public config returned public/login 200, anonymous /admin redirect to /admin/login, session API 401, cross-origin login 403 and invalid login body 400. Preview was stopped after verification; no resources were provisioned. These checks did not contact a live Auth project.
+
+The adapter emits an experimental Node Proxy/middleware warning. Keep this as an explicit release risk: repeat session refresh, cookie persistence/cache headers, logout, role revocation and both role checks in the real Worker preview/staging environment with approved synthetic staff accounts. Do not claim deployment acceptance from local unauthenticated checks alone. Public signup-disabled behavior, Auth rate limits, actual invitation expiry/single use, Windows invitation-file ACLs and provider recovery procedures remain hosted/operator acceptance items. No architecture substitution or paid fallback is authorized.
 
 ## Backup and recovery before live use
 

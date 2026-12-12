@@ -1,5 +1,6 @@
 node_modules
 .next
+.next-validation
 .open-next
 .wrangler
 package-lock.json
@@ -7,3 +8,7 @@ AGENTS.md
 coverage
 playwright-report
 test-results
+.staff-invites
+backups
+.git-sha1-backup
+.git-sha256-stage

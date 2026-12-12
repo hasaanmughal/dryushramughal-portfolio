@@ -1,0 +1,59 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Icon } from "./icon";
+
+const links = [
+  ["/", "Home"],
+  ["/about", "About"],
+  ["/blog", "Blog"],
+  ["/services", "Services"],
+  ["/resources", "Explore"],
+] as const;
+export function SiteHeader({ name }: { name: string }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="site-header">
+      <Link className="wordmark" href="/" onClick={() => setOpen(false)}>
+        <span className="brand-cross" aria-hidden="true">
+          +
+        </span>
+        {name}
+      </Link>
+      <button
+        className="menu-toggle"
+        aria-expanded={open}
+        aria-controls="main-navigation"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Close" : "Menu"}
+        <span aria-hidden="true">{open ? "−" : "+"}</span>
+      </button>
+      <nav
+        id="main-navigation"
+        className={open ? "main-nav is-open" : "main-nav"}
+        aria-label="Main navigation"
+      >
+        {links.map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {label}
+          </Link>
+        ))}
+        <Link
+          className="button button-outline nav-contact"
+          href="/contact"
+          onClick={() => setOpen(false)}
+        >
+          Contact me <Icon />
+        </Link>
+      </nav>
+    </header>
+  );
+}

@@ -1,8 +1,9 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { migratedTestDatabase } from "../../scripts/lib/test-database.mjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const db = new PGlite();
+let db: PGlite;
 const clinicA = "00000000-0000-4000-8000-000000000010";
 const clinicB = "00000000-0000-4000-8000-000000000011";
 const service = "00000000-0000-4000-8000-000000000020";
@@ -13,7 +14,7 @@ const outsider = "00000000-0000-4000-8000-000000000103";
 
 /** Always roll back identity changes, writes and failures between policy probes. */
 async function asRole(
-  role: "anon" | "authenticated",
+  role: "anon" | "authenticated" | "service_role",
   user: string | null,
   sql: string,
 ) {
@@ -45,22 +46,7 @@ function booking(
 }
 
 beforeAll(async () => {
-  // Model Supabase's supplied roles/Auth schema; no hosted project or real JWTs.
-  await db.exec(`
-    create role anon nologin;
-    create role authenticated nologin;
-    create schema auth;
-    create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema public, auth to anon, authenticated;
-    grant execute on function auth.uid() to anon, authenticated;
-  `);
-  for (const file of readdirSync("supabase/migrations")
-    .filter((file) => file.endsWith(".sql"))
-    .sort()) {
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  }
+  db = await migratedTestDatabase();
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   await db.query("insert into auth.users values ($1), ($2), ($3), ($4)", [
     doctor,
@@ -82,6 +68,41 @@ afterAll(async () => {
 });
 
 describe("migrations and database invariants", () => {
+  it("gives trusted provisioning lookup/insert access without update/delete access", async () => {
+    const inserted = await asRole(
+      "service_role",
+      null,
+      `insert into public.staff_profiles (id, role, active) values ('${outsider}', 'receptionist', true) returning id`,
+    );
+    expect(inserted.rows).toHaveLength(1);
+    expect(
+      (
+        await asRole(
+          "service_role",
+          null,
+          "select id from public.staff_profiles",
+        )
+      ).rows.length,
+    ).toBeGreaterThan(0);
+    await expect(
+      asRole(
+        "service_role",
+        null,
+        "update public.staff_profiles set active = false",
+      ),
+    ).rejects.toThrow("permission denied");
+    await expect(
+      asRole("service_role", null, "delete from public.staff_profiles"),
+    ).rejects.toThrow("permission denied");
+  });
+  it("passes the owner-facing read-only hosted schema verification", async () => {
+    const results = await db.exec(readFileSync("supabase/verify.sql", "utf8"));
+    expect(
+      results.some((result) =>
+        result.rows.some((row) => row.result === "SCHEMA_CHECKS_PASSED"),
+      ),
+    ).toBe(true);
+  });
   it("enables RLS on every application table", async () => {
     const result = await db.query<{ relname: string; relrowsecurity: boolean }>(
       "select relname, relrowsecurity from pg_class join pg_namespace n on n.oid = relnamespace where n.nspname = 'public' and relkind = 'r'",
@@ -155,6 +176,141 @@ describe("migrations and database invariants", () => {
 });
 
 describe("RLS and table privileges", () => {
+  it("atomically audits doctor content mutations without storing content payloads", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("set local role authenticated");
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        doctor,
+      ]);
+      const inserted = await db.query<{ id: string }>(
+        "insert into public.services (name,duration_minutes) values ('Synthetic audited service',30) returning id",
+      );
+      const events = await db.query<{
+        actor_id: string;
+        action: string;
+        resource_type: string;
+        resource_id: string;
+      }>(
+        "select actor_id,action,resource_type,resource_id from public.audit_logs where resource_id=$1",
+        [inserted.rows[0].id],
+      );
+      expect(events.rows).toEqual([
+        {
+          actor_id: doctor,
+          action: "create",
+          resource_type: "service",
+          resource_id: inserted.rows[0].id,
+        },
+      ]);
+      await db.query("update public.services set fee_pkr=0 where id=$1", [
+        inserted.rows[0].id,
+      ]);
+      await db.query("delete from public.services where id=$1", [
+        inserted.rows[0].id,
+      ]);
+      expect(
+        (
+          await db.query<{ action: string }>(
+            "select action from public.audit_logs where resource_id=$1",
+            [inserted.rows[0].id],
+          )
+        ).rows.map((row) => row.action),
+      ).toEqual(["create", "update", "delete"]);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+  it("hides drafts, scheduled articles and unpublished parent credentials", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("set local role authenticated");
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        doctor,
+      ]);
+      await db.exec(`insert into public.articles (slug,title,published,published_at) values
+        ('synthetic-draft','Synthetic draft',false,null),
+        ('synthetic-future','Synthetic future',true,now()+interval '1 day'),
+        ('synthetic-visible','Synthetic visible',true,now()-interval '1 day');
+        insert into public.testimonials(display_name,body,published,consent_granted,moderation_status)
+        values ('Synthetic public','Synthetic text',true,true,'approved'), ('Synthetic draft','Synthetic text',false,false,'pending');`);
+      await db.exec("set local role anon");
+      expect((await db.query("select slug from public.articles")).rows).toEqual(
+        [{ slug: "synthetic-visible" }],
+      );
+      expect(
+        (await db.query("select body from public.testimonials")).rows,
+      ).toHaveLength(1);
+      expect(
+        (await db.query("select id from public.qualifications")).rows,
+      ).toHaveLength(0);
+      await db.exec(
+        "set local role authenticated; update public.doctor_profile set published=true; set local role anon",
+      );
+      expect(
+        (await db.query("select id from public.qualifications")).rows,
+      ).toHaveLength(1);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+  it("denies receptionist and inactive inserts across every CMS table", async () => {
+    const inserts = [
+      "insert into public.doctor_profile(display_name) values ('Synthetic')",
+      "insert into public.qualifications(profile_id,degree,institution) values ('00000000-0000-4000-8000-000000000001','Synthetic','Synthetic')",
+      "insert into public.experiences(profile_id,position,affiliation,started_on) values ('00000000-0000-4000-8000-000000000001','Synthetic','Synthetic','2026-01-01')",
+      "insert into public.clinics(name,address) values ('Synthetic','Synthetic')",
+      "insert into public.services(name,duration_minutes) values ('Synthetic',30)",
+      "insert into public.articles(slug,title) values ('synthetic-denied','Synthetic')",
+      "insert into public.publications(title,citation) values ('Synthetic','Synthetic')",
+      "insert into public.testimonials(display_name,body) values ('Synthetic','Synthetic')",
+    ];
+    for (const user of [receptionist, inactive])
+      for (const sql of inserts)
+        await expect(asRole("authenticated", user, sql)).rejects.toThrow();
+  });
+  it("allows only active doctor media writes and bounded public-image paths", async () => {
+    const sql =
+      "insert into storage.objects(bucket_id,name) values ('professional-assets','00000000-0000-4000-8000-000000000999.png') returning id";
+    await expect(asRole("authenticated", doctor, sql)).resolves.toBeDefined();
+    for (const user of [receptionist, inactive, outsider])
+      await expect(asRole("authenticated", user, sql)).rejects.toThrow();
+    await expect(asRole("anon", null, sql)).rejects.toThrow();
+    await expect(
+      asRole(
+        "authenticated",
+        doctor,
+        "insert into storage.objects(bucket_id,name) values ('professional-assets','patient-document.svg')",
+      ),
+    ).rejects.toThrow();
+    await expect(
+      asRole(
+        "authenticated",
+        receptionist,
+        "select public.record_media_event('create','00000000-0000-4000-8000-000000000999')",
+      ),
+    ).rejects.toThrow("Doctor media action required");
+    await expect(
+      asRole(
+        "authenticated",
+        doctor,
+        "select public.record_media_event('update','00000000-0000-4000-8000-000000000999')",
+      ),
+    ).rejects.toThrow();
+    expect(
+      (
+        await db.query(
+          "select public,file_size_limit,allowed_mime_types from storage.buckets where id='professional-assets'",
+        )
+      ).rows,
+    ).toEqual([
+      {
+        public: true,
+        file_size_limit: 5242880,
+        allowed_mime_types: ["image/jpeg", "image/png", "image/webp"],
+      },
+    ]);
+  });
   it("only exposes published services and hides children of unpublished profile", async () => {
     expect(
       (await asRole("anon", null, "select * from public.services")).rows,
