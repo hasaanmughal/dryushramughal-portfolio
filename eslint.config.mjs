@@ -8,6 +8,10 @@ const config = [
   prettier,
   {
     ignores: [
+      ".staff-invites/**",
+      "backups/**",
+      ".git-sha1-backup/**",
+      ".git-sha256-stage/**",
       ".next/**",
       ".open-next/**",
       ".wrangler/**",
