@@ -1,5 +1,7 @@
 # Project status
 
+Synthetic activation (2026-12-12): owner explicitly approved temporary synthetic-only booking activation and disabling both gates after acceptance. Agent set APPOINTMENTS_ENABLED=true in ignored .env.local; presence-only checks confirmed both Turnstile keys and a sufficiently long abuse secret. Configured site origin is http://localhost:3000. Hosted database activation still awaits owner SQL Editor execution because dashboard automation is unavailable. No challenge/booking success is yet claimed. Owner must restart the local dev server and use synthetic contact details only. After acceptance restore local flag false and database enabled=false. This supersedes earlier local-disabled notes only during this scoped test; real patient use remains blocked.
+
 Local Turnstile update (2026-12-12): owner added both widget keys to ignored .env.local. Presence-only inspection confirmed both are populated and APPOINTMENTS_ENABLED=false; no values were displayed. This is configuration evidence, not successful live challenge verification. The disabled booking form does not mount the widget. Next is explicitly scoped synthetic-only activation and live challenge/booking acceptance; database gate remains last owner-verified false. Earlier missing-key statements are superseded. No runtime code changed or tests rerun for this configuration-only check.
 
 ## Current handoff — expiry, hosted schema and genuine concurrency
