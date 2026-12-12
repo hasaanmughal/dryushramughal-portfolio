@@ -2,8 +2,8 @@
 export const doctorDetails = {
   name: "Dr Yushra",
   email: "mughalyushra@gmail.com",
-  phone: "03312090077",
-  phoneHref: "+923312090077",
+  phone: "03354477844",
+  phoneHref: "+923354477844",
   location: "Lahore, Pakistan",
   summary:
     "A dedicated dental professional serving as a PPSC-appointed Dental Surgeon (BS-17), with a strong foundation in general dentistry and a developing specialization in Prosthodontics. Committed to clinical excellence, evidence-based practice, and providing comprehensive, patient-centred dental care.",

@@ -1,3 +1,7 @@
+# Public phone update - 2026-12-12
+
+Owner replaced the shared public phone with 03354477844 and international tel target +923354477844. About/contact/booking sections consume this centralized personalization value when no published CMS phone overrides it. No database mutation, OTP sender change or prototype update. Verified former number absent from src and whitespace clean; no tests/build/typecheck for this simple copy edit. Owner certificate files remain untracked and untouched.
+
 # Hero photo favicon - 2026-12-12
 
 Owner requested hero image as favicon. Root Next metadata now points icon/shortcut links to the existing hero PNG with a versioned URL, applying across public/admin pages. Original image reused without alteration, duplication or AI generation. Portrait source remains full resolution; browsers render it at tab-icon size. New untracked certificate/other supplied photos are preserved and excluded. Targeted lint, formatting and whitespace checks passed; no new tests/full build for metadata-only update.
