@@ -17,6 +17,9 @@
     "preview:worker": "opennextjs-cloudflare preview",
     "staff:invite": "node --env-file=.env.local scripts/invite-staff.mjs",
     "test:auth:hosted": "node --env-file=.env.local scripts/check-staff-auth.mjs",
+    "db:types": "node scripts/generate-database-types.mjs && prettier --write src/types/database.ts",
+    "db:check:hosted": "node --env-file=.env.local scripts/check-content-schema.mjs",
+    "test:cms:hosted": "node --env-file=.env.local scripts/check-cms.mjs",
     "check:worker-size": "node scripts/check-worker-size.mjs"
   },
   "engines": {
