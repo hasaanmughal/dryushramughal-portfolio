@@ -142,7 +142,7 @@ export function PublicRecord({
 }
 export function PublicUnavailable() {
   return (
-    <main>
+    <main id="main-content" className="container page-main">
       <h1>Doctor portfolio</h1>
       <p>
         Public information is temporarily unavailable. Please try again later.
@@ -158,12 +158,14 @@ export function PublicContentSection({
   items: ContentRecord[];
 }) {
   return (
-    <section>
+    <section className="page-section">
       <h2>{contentDefinitions[resource].title}</h2>
       {items.length ? (
-        items.map((row) => (
-          <PublicRecord key={row.id} resource={resource} row={row} />
-        ))
+        <div className="content-list">
+          {items.map((row) => (
+            <PublicRecord key={row.id} resource={resource} row={row} />
+          ))}
+        </div>
       ) : (
         <p>No published entries yet.</p>
       )}

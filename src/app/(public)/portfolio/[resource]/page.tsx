@@ -34,12 +34,18 @@ export default async function PortfolioPage({
     return <PublicUnavailable />;
   }
   return (
-    <main>
-      <h1>{contentDefinitions[resource].title}</h1>
-      <Link href="/">Portfolio home</Link>
+    <main id="main-content" className="container page-main">
+      <Link className="back-link" href="/">
+        Back to the portfolio
+      </Link>
+      <div className="page-intro">
+        <span className="eyebrow">Professional portfolio</span>
+        <h1>{contentDefinitions[resource].title}</h1>
+      </div>
       <PublicContentSection resource={resource} items={result.items} />
-      <p>
+      <p className="pagination" aria-label="Page navigation">
         {page > 0 && <a href={`?page=${page - 1}`}>Previous</a>}{" "}
+        <span>Page {page + 1}</span>
         {result.hasMore && <a href={`?page=${page + 1}`}>Next</a>}
       </p>
     </main>
