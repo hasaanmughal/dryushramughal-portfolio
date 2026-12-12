@@ -1,5 +1,7 @@
 # Project status
 
+Hosted email migration update (2026-12-12): owner reports migration 006 success and verifier BOOKING_EMAIL_CHECKS_PASSED with database_booking_enabled=true. Do not rerun 006. Agent enabled EMAIL_ENABLED=true in ignored .env.local after presence-only checks of saved sender/API key. Local booking flag remains true under the approved synthetic-only acceptance scope. No actual code delivery, successful Siteverify submission or appointment creation is yet claimed. Next restart dev server and have owner request a code to an owner-controlled mailbox, confirm delivery and complete a synthetic booking. Restore booking switches false after acceptance. Earlier unapplied-migration/email-disabled notes are superseded.
+
 Brevo setup progress (2026-12-12): presence-only checks now confirm BREVO_API_KEY and EMAIL_FROM saved in ignored .env.local. Consolidated duplicate EMAIL_ENABLED entries to one false value, preserving credentials without display. Local booking flag remains true for the approved synthetic test. Owner explicitly confirms migration 006 and its verifier have NOT run; apply only 006 once next, then verify-booking-email.sql. No send, hosted OTP state or booking success is claimed. Prior five commits through 9e1644e are now confirmed pushed successfully by Git output. Earlier missing-key/publication-pending notes are superseded.
 
 ## Current handoff — mandatory booking OTP via Brevo
