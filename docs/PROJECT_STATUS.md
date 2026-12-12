@@ -1,5 +1,7 @@
 # Project status
 
+Local Turnstile update (2026-12-12): owner added both widget keys to ignored .env.local. Presence-only inspection confirmed both are populated and APPOINTMENTS_ENABLED=false; no values were displayed. This is configuration evidence, not successful live challenge verification. The disabled booking form does not mount the widget. Next is explicitly scoped synthetic-only activation and live challenge/booking acceptance; database gate remains last owner-verified false. Earlier missing-key statements are superseded. No runtime code changed or tests rerun for this configuration-only check.
+
 ## Current handoff — expiry, hosted schema and genuine concurrency
 
 2026-12-12. Owner requested finishing the remaining Phase 4 setup, selected **24h unconfirmed-request expiry**, and confirmed **ap-northeast-1 (Tokyo, Japan)**. Implemented incremental migration 005 rather than rewriting committed migration 004. Requested rows at least 24h old cancel on the next scheduling access, under the same advisory transaction lock, with one `expired` system event and audit metadata. Confirmed rows do not expire. Processing is bounded to 500/call and is lazy, not a background cron guarantee. Staff GETs process expiry before reading; receipt/UI copy distinguishes original submission from live status. Retention/deletion remains separate.
