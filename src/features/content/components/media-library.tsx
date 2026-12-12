@@ -40,6 +40,17 @@ export function MediaLibrary() {
     if (busy) return;
     const element = event.currentTarget,
       form = new FormData(element);
+    const file = form.get("file");
+    if (
+      !(file instanceof File) ||
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size === 0 ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      setMessage("Choose a JPEG, PNG or WebP image between 1 byte and 5 MiB.");
+      document.getElementById("image-file")?.focus();
+      return;
+    }
     setBusy(true);
     setMessage("");
     try {
@@ -113,8 +124,13 @@ export function MediaLibrary() {
             id="image-file"
             name="file"
             accept="image/jpeg,image/png,image/webp"
+            aria-describedby="image-guidance"
             required
           />
+        </p>
+        <p id="image-guidance">
+          Images become public immediately. Prepare images without private
+          metadata before uploading.
         </p>
         <p>
           <label>
@@ -131,7 +147,13 @@ export function MediaLibrary() {
           Upload public image
         </button>
       </form>
-      <ul>
+      {!busy && items.length === 0 && (
+        <p className="notice">
+          Your image library is empty. Upload an approved professional image to
+          get started.
+        </p>
+      )}
+      <ul className="media-grid">
         {items.map((asset, index) => (
           <li key={asset.name}>
             <p>Public image {page * 50 + index + 1}</p>

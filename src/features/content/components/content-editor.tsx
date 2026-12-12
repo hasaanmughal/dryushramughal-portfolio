@@ -2,6 +2,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { contentDefinitions, type Field } from "../definitions";
 import type { ContentRecord, ContentResource } from "../model";
+import { ContentFailure } from "../model";
+import { contentFormValues } from "../form-values";
+import Link from "next/link";
 
 function fieldValue(field: Field, row: ContentRecord | null): string | number {
   const value = row?.[field.key] ?? field.initial ?? "";
@@ -63,19 +66,16 @@ export function ContentEditor({ resource }: { resource: ContentResource }) {
     event.preventDefault();
     if (busy) return;
     const form = new FormData(event.currentTarget);
-    const content: Record<string, unknown> = {};
-    for (const field of definition.fields) {
-      const raw = String(form.get(field.key) ?? "");
-      content[field.key] =
-        field.kind === "checkbox"
-          ? form.has(field.key)
-          : field.nullable && raw === ""
-            ? null
-            : field.kind === "number"
-              ? Number(raw)
-              : field.kind === "datetime-local" && raw
-                ? new Date(raw).toISOString()
-                : raw;
+    let content: Record<string, unknown>;
+    try {
+      content = contentFormValues(resource, form);
+    } catch (error) {
+      const invalid =
+        error instanceof ContentFailure ? (error.fields ?? []) : [];
+      setFields(invalid);
+      setMessage("Please check the highlighted fields before saving.");
+      if (invalid[0]) document.getElementById(invalid[0])?.focus();
+      return;
     }
     setBusy(true);
     setMessage("");
@@ -156,13 +156,21 @@ export function ContentEditor({ resource }: { resource: ContentResource }) {
         Reload content
       </button>
       {rows.length === 0 && !busy && <p>No entries yet.</p>}
-      <ul>
+      <ul className="editor-rows" aria-label="Content entries">
         {rows.map((row) => (
           <li key={row.id}>
             <strong>
               {String(row[definition.primary] ?? definition.singular)}
             </strong>{" "}
-            — {row.published ? "Published" : "Draft"}
+            <span className="editor-status">
+              {row.published ? "Published" : "Draft"}
+            </span>
+            <Link
+              className="preview-link"
+              href={`/admin/content/${resource}/${row.id}/preview`}
+            >
+              Preview
+            </Link>
             {row.active === false ? " (inactive)" : ""}{" "}
             <button
               disabled={busy}
@@ -206,93 +214,125 @@ export function ContentEditor({ resource }: { resource: ContentResource }) {
           <h2>
             {editing ? "Edit" : "Create"} {definition.singular.toLowerCase()}
           </h2>
-          {definition.fields.map((field) => (
-            <p key={field.key}>
-              <label htmlFor={field.key}>{field.label}</label>
-              <br />
-              {field.kind === "textarea" ? (
-                <textarea
-                  id={field.key}
-                  name={field.key}
-                  defaultValue={fieldValue(field, editing)}
-                  maxLength={field.maxLength}
-                  required={field.required}
-                  rows={6}
-                  aria-invalid={fields.includes(field.key)}
-                />
-              ) : field.kind === "select" || field.kind === "media" ? (
-                <select
-                  id={field.key}
-                  name={field.key}
-                  defaultValue={fieldValue(field, editing)}
-                  aria-invalid={fields.includes(field.key)}
-                >
-                  {field.kind === "media" ? (
-                    <>
-                      <option value="">No profile photo</option>
-                      {editing?.image_path &&
-                        !media.some(
-                          (item) => item.name === editing.image_path,
-                        ) && (
-                          <option value={String(editing.image_path)}>
-                            Current photo
+          <div className="form-fields">
+            {definition.fields.map((field) => (
+              <p
+                key={field.key}
+                className={field.kind === "textarea" ? "field-wide" : undefined}
+              >
+                <label htmlFor={field.key}>{field.label}</label>
+                <br />
+                {field.kind === "textarea" ? (
+                  <textarea
+                    id={field.key}
+                    name={field.key}
+                    defaultValue={fieldValue(field, editing)}
+                    maxLength={field.maxLength}
+                    required={field.required}
+                    rows={6}
+                    aria-invalid={fields.includes(field.key)}
+                    aria-describedby={
+                      fields.includes(field.key)
+                        ? `${field.key}-error`
+                        : undefined
+                    }
+                  />
+                ) : field.kind === "select" || field.kind === "media" ? (
+                  <select
+                    id={field.key}
+                    name={field.key}
+                    defaultValue={fieldValue(field, editing)}
+                    aria-invalid={fields.includes(field.key)}
+                    aria-describedby={
+                      fields.includes(field.key)
+                        ? `${field.key}-error`
+                        : undefined
+                    }
+                  >
+                    {field.kind === "media" ? (
+                      <>
+                        <option value="">No profile photo</option>
+                        {editing?.image_path &&
+                          !media.some(
+                            (item) => item.name === editing.image_path,
+                          ) && (
+                            <option value={String(editing.image_path)}>
+                              Current photo
+                            </option>
+                          )}
+                        {media.map((item, index) => (
+                          <option key={item.name} value={item.name}>
+                            Public image {index + 1}
                           </option>
-                        )}
-                      {media.map((item, index) => (
-                        <option key={item.name} value={item.name}>
-                          Public image {index + 1}
+                        ))}
+                      </>
+                    ) : (
+                      field.options?.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
                         </option>
-                      ))}
-                    </>
-                  ) : (
-                    field.options?.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))
-                  )}
-                </select>
-              ) : field.kind === "checkbox" ? (
-                <input
-                  id={field.key}
-                  name={field.key}
-                  type="checkbox"
-                  defaultChecked={Boolean(
-                    editing?.[field.key] ?? field.initial,
-                  )}
-                  aria-invalid={fields.includes(field.key)}
-                />
-              ) : (
-                <input
-                  id={field.key}
-                  name={field.key}
-                  type={field.kind}
-                  defaultValue={fieldValue(field, editing)}
-                  required={field.required}
-                  maxLength={field.maxLength}
-                  min={field.min}
-                  max={field.max}
-                  step={field.kind === "number" ? 1 : undefined}
-                  aria-invalid={fields.includes(field.key)}
-                />
-              )}
-              {fields.includes(field.key) && <span> Check this field.</span>}
-            </p>
-          ))}
-          <button type="submit" disabled={busy}>
-            {busy ? "Please wait…" : "Save content"}
-          </button>{" "}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setEditing(null);
-              setFields([]);
-              setRevision((value) => value + 1);
-            }}
-          >
-            Cancel editing
-          </button>
+                      ))
+                    )}
+                  </select>
+                ) : field.kind === "checkbox" ? (
+                  <input
+                    id={field.key}
+                    name={field.key}
+                    type="checkbox"
+                    defaultChecked={Boolean(
+                      editing?.[field.key] ?? field.initial,
+                    )}
+                    aria-invalid={fields.includes(field.key)}
+                    aria-describedby={
+                      fields.includes(field.key)
+                        ? `${field.key}-error`
+                        : undefined
+                    }
+                  />
+                ) : (
+                  <input
+                    id={field.key}
+                    name={field.key}
+                    type={field.kind}
+                    defaultValue={fieldValue(field, editing)}
+                    required={field.required}
+                    maxLength={field.maxLength}
+                    min={field.min}
+                    max={field.max}
+                    step={field.kind === "number" ? 1 : undefined}
+                    inputMode={field.kind === "number" ? "numeric" : undefined}
+                    aria-invalid={fields.includes(field.key)}
+                    aria-describedby={
+                      fields.includes(field.key)
+                        ? `${field.key}-error`
+                        : undefined
+                    }
+                  />
+                )}
+                {fields.includes(field.key) && (
+                  <span id={`${field.key}-error`} className="field-error">
+                    Check {field.label.toLowerCase()}.
+                  </span>
+                )}
+              </p>
+            ))}
+          </div>
+          <div className="form-actions">
+            <button type="submit" disabled={busy}>
+              {busy ? "Please wait…" : "Save content"}
+            </button>{" "}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setEditing(null);
+                setFields([]);
+                setRevision((value) => value + 1);
+              }}
+            >
+              Cancel editing
+            </button>
+          </div>
         </form>
       )}
     </>

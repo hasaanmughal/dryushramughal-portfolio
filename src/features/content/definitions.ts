@@ -6,6 +6,8 @@ export type Field = {
     | "text"
     | "textarea"
     | "email"
+    | "tel"
+    | "url"
     | "number"
     | "checkbox"
     | "date"
@@ -78,7 +80,7 @@ export const contentDefinitions: Record<ContentResource, Definition> = {
         nullable: true,
         maxLength: 254,
       },
-      text("public_phone", "Public phone", 32, false),
+      { ...text("public_phone", "Public phone", 32, false), kind: "tel" },
       {
         key: "image_path",
         label: "Public profile photo",
@@ -124,8 +126,11 @@ export const contentDefinitions: Record<ContentResource, Definition> = {
       text("name", "Clinic name", 200),
       { ...area("address", "Address", 1000), required: true },
       { ...text("timezone", "Clinic timezone", 100), initial: "Asia/Karachi" },
-      text("public_phone", "Public phone", 32, false),
-      text("map_url", "HTTPS directions or map link", 2000, false),
+      { ...text("public_phone", "Public phone", 32, false), kind: "tel" },
+      {
+        ...text("map_url", "HTTPS directions or map link", 2000, false),
+        kind: "url",
+      },
       {
         key: "active",
         label: "Active clinic",
@@ -191,7 +196,10 @@ export const contentDefinitions: Record<ContentResource, Definition> = {
     fields: [
       text("title", "Title", 500),
       { ...area("citation", "Citation", 2000), required: true },
-      text("external_url", "HTTPS publication link", 2000, false),
+      {
+        ...text("external_url", "HTTPS publication link", 2000, false),
+        kind: "url",
+      },
       published,
     ],
   },
