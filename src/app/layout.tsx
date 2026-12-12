@@ -3,11 +3,14 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dr Yushra",
+  title: "Dr Yushra Mughal",
   description: "Professional website under development.",
   icons: {
-    icon: { url: "/images/hero%20img.png?v=1", type: "image/png" },
-    shortcut: "/images/hero%20img.png?v=1",
+    icon: {
+      url: "/images/thepersonbehindthecare%20img.jpg?v=2",
+      type: "image/jpeg",
+    },
+    shortcut: "/images/thepersonbehindthecare%20img.jpg?v=2",
   },
   robots: { index: false, follow: false },
 };

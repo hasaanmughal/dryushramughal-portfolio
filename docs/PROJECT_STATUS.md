@@ -1,3 +1,21 @@
+# Full tab name and about-photo favicon - 2026-12-12
+
+Owner revised tab title to Dr Yushra Mughal and requested thepersonbehindthecare img as favicon. Updated root metadata title and both icon links to the existing updated JPG, with correct MIME type and versioned URL. Existing hero and on-page names unchanged. Referenced asset exists; whitespace check passed. No new tests/build/typecheck for metadata-only copy/asset reference change. Owner certificate files remain untracked and untouched.
+
+# Case study intake - 2026-12-12
+
+Staged four image-only case study drafts with the originals grouped by source message. The drafts now appear in the site's Educational case studies section in the loopback preview at `http://127.0.0.1:4312/case-studies`. Edit descriptions in the local `.case-study-drafts/manifest.json` after the owner supplies them. Descriptions, de-identification review, and clearance for public use are pending. The draft folder is excluded from Git and Vercel uploads and sits outside the Next.js public assets directory.
+
+Start the preview from the project folder in PowerShell.
+
+```powershell
+$env:LOCAL_CASE_STUDY_DRAFTS = (Resolve-Path -LiteralPath '.case-study-drafts').Path
+$env:APP_BUILD_DIR = '.next-validation'
+npm run dev -- --webpack --hostname 127.0.0.1 --port 4312
+```
+
+Validated all 27 original JPEGs against attachment counts, filenames, byte sizes, and JPEG signatures.
+
 # Browser tab title - 2026-12-12
 
 Owner requested browser tab title Dr Yushra. Updated root Next metadata title; favicon and other metadata remain unchanged. Reviewed route metadata declarations and whitespace; no tests/build/typecheck for this static copy change. Untracked certificate images preserved and excluded.
