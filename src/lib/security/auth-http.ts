@@ -26,7 +26,10 @@ export function assertSameOrigin(request: Request, siteUrl: string) {
 }
 
 /** Read at most 8 KiB regardless of Content-Length; auth bodies must be JSON. */
-export async function readAuthJson(request: Request): Promise<unknown> {
+export async function readJsonBody(
+  request: Request,
+  maxBytes = 8192,
+): Promise<unknown> {
   if (
     request.headers.get("content-type")?.split(";")[0].trim() !==
     "application/json"
@@ -47,7 +50,7 @@ export async function readAuthJson(request: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 8192) {
+      if (size > maxBytes) {
         await reader.cancel();
         throw new Error("Oversized body");
       }
@@ -70,6 +73,8 @@ export async function readAuthJson(request: Request): Promise<unknown> {
     reader.releaseLock();
   }
 }
+
+export const readAuthJson = (request: Request) => readJsonBody(request, 8192);
 
 export function authError(error: unknown) {
   const failure =

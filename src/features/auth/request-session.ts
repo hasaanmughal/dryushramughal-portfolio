@@ -34,6 +34,7 @@ export function createRequestSession(request: NextRequest) {
     },
   });
   return {
+    client,
     gateway: createAuthGateway(client),
     clearSession() {
       const names = new Set([
