@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { ContentFailure } from "../../features/content/model";
+import { bookingCodeEmail } from "./booking-code-template";
 
 export function emailEnvironment() {
   const result = z
@@ -32,8 +33,7 @@ export async function sendBookingCode(email: string, code: string) {
         sender: { email: env.EMAIL_FROM, name: "Appointment verification" },
         replyTo: { email: env.EMAIL_FROM },
         to: [{ email }],
-        subject: "Your email verification code",
-        textContent: `Your verification code is ${code}. It expires in 10 minutes. Enter it only on the website where you requested it. This code verifies your email; it does not confirm an appointment. If you did not request it, ignore this email.`,
+        ...bookingCodeEmail(code),
       }),
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
