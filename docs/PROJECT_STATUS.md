@@ -1,3 +1,7 @@
+# Hero photo favicon - 2026-12-12
+
+Owner requested hero image as favicon. Root Next metadata now points icon/shortcut links to the existing hero PNG with a versioned URL, applying across public/admin pages. Original image reused without alteration, duplication or AI generation. Portrait source remains full resolution; browsers render it at tab-icon size. New untracked certificate/other supplied photos are preserved and excluded. Targeted lint, formatting and whitespace checks passed; no new tests/full build for metadata-only update.
+
 # Professional summary emphasis - 2026-12-12
 
 Bolded owner-selected PPSC-appointed Dental Surgeon (BS-17) and specialization in Prosthodontics phrases in homepage About Dr Yushra and About-page introduction using semantic strong elements and escaped React text. Wording and developing-specialization status retained. Other CMS content unaffected. New untracked certificate images are owner work and excluded from this commit. Targeted lint, formatting and whitespace checks passed; no new tests/full build for this typography change.
