@@ -4,6 +4,8 @@ Single-doctor modular monolith. Phases 0–3 provide the foundation, invite-only
 
 Phase 4 is now implemented locally: [scheduling guide](docs/SCHEDULING.md), `/book`, `/admin/appointments` and `/admin/availability`. Booking stays disabled at application and database layers until setup and approval; no real patient use is authorized. This update supersedes the earlier scheduling-paused frontend handoff.
 
+Owner-selected 24h unconfirmed expiry is implemented and migrations 004/005 are owner-confirmed applied. Optional independent-connection checks use `npm run test:scheduling:postgres -- --synthetic` with existing PostgreSQL binaries in an isolated temporary local cluster; hosted permission-only checks use `npm run test:scheduling:permissions`. Neither command enables patient booking. See the scheduling guide before running manual checks.
+
 Read [AGENTS.md](AGENTS.md) before changes and [project status](docs/PROJECT_STATUS.md) before resuming.
 
 The owner-directed responsive frontend is documented in [FRONTEND.md](docs/FRONTEND.md), including its approved colours, font/photo prerequisites and public pages. On 2026-12-12 the owner lifted the Git hold and requested committing the completed frontend and Phase 4 work before hosted migration. Normal standing push authorization resumes; migration application, booking activation and deployment remain separate.

@@ -1,5 +1,28 @@
 # Project status
 
+## Current handoff — expiry, hosted schema and genuine concurrency
+
+2026-12-12. Owner requested finishing the remaining Phase 4 setup, selected **24h unconfirmed-request expiry**, and confirmed **ap-northeast-1 (Tokyo, Japan)**. Implemented incremental migration 005 rather than rewriting committed migration 004. Requested rows at least 24h old cancel on the next scheduling access, under the same advisory transaction lock, with one `expired` system event and audit metadata. Confirmed rows do not expire. Processing is bounded to 500/call and is lazy, not a background cron guarantee. Staff GETs process expiry before reading; receipt/UI copy distinguishes original submission from live status. Retention/deletion remains separate.
+
+Hosted SQL: owner reports both 004 and 005 ran successfully, then the updated verifier showed SCHEDULING_CHECKS_PASSED and database_booking_enabled=false. **Do not rerun these files.** The agent did not execute dashboard SQL: browser access host was unavailable, and minimized/restored native Chrome state capture failed. Agent subsequently ran seven public-credential permission probes against hosted Supabase; anonymous booking/expiry/status/reschedule and private table reads were denied with SQL42501. No hosted appointments/accounts were created, booking was not activated and no secrets/provider payloads were printed.
+
+Independent concurrency: found existing PostgreSQL 18.1, added a manual isolated-cluster verifier using separate psql connections and shared synthetic provider catalog stubs. Nine checks passed: one cross-clinic winner/event, shared-key identical receipt/event, changed-payload conflict, one staff revision winner, reschedule-vs-booking conflict, no surviving overlap and real 23/25-hour DST boundaries. The owned localhost-only server was stopped and its checked generated directory removed; existing PostgreSQL servers were not touched. This resolves the local independent-connection gap, not hosted HTTP/Auth/Turnstile/Worker acceptance. Initial harness pipe/environment problems were corrected and all owned artifacts cleaned before the successful run.
+
+Local configuration: generated a >=32-character BOOKING_ABUSE_SECRET directly into ignored .env.local without output and explicitly kept APPOINTMENTS_ENABLED=false. Supabase database gate remains false by owner verification. Turnstile site/server keys are still missing at the last check; owner was given Free development-widget instructions and must enter keys locally, never in chat. No billing, provider signup/terms acceptance, production activation or deployment was performed by the agent. Tokyo region is recorded but does not approve privacy/provider suitability, retention or clinical use.
+
+Validation: 121 unit/integration tests passed (including three new expiry cases); 39 focused SQL scheduling/foundation checks passed during development; native PostgreSQL nine checks passed; hosted permission-only seven checks passed; typecheck/lint passed and the isolated Next production build passed. Full Worker build/size/browser suites were not repeated for this small incremental SQL/API update; prior Phase 4 results remain historical. New manual utilities are opt-in, not CI/scheduled traffic.
+
+Files: migration005/verifier; generated DB types; staff scheduling handler and receipt/disabled-state copy; shared test bootstrap export; real PostgreSQL and hosted permission scripts/package commands; expiry regressions; architecture/API/setup/deployment/scheduling/status/decision/readme docs. Next: owner finishes Turnstile local configuration, then approved synthetic end-to-end widget/hosted scheduling acceptance. Keep both booking gates off until an explicitly scoped test activation or approved rollout. Phase 5 and deployment have not been started. Commit hashes for this increment follow in the publication update; no hosted success beyond the evidence above is implied.
+
+Publication commits for this increment:
+
+- `c47ff98` — refactor(test): share synthetic provider catalog bootstrap
+- `6283454` — feat(db): expire unconfirmed requests after 24 hours
+- `a704e54` — feat(appointments): process expiry on reads and clarify receipt status
+- `d33283f` — test(scheduling): verify independent races and hosted access boundaries
+
+The documentation handoff follows these commits; inspect Git history for its hash. Remote publication is verified separately after pushing.
+
 ## Current publication handoff — Git hold lifted
 
 2026-12-12. Owner requested committing the accumulated frontend and Phase 4 implementation before hosted migration. The earlier Git deferral is lifted; normal standing push authorization applies to the supplied origin. Work is grouped into the 12 independently meaningful implementation/test commits below, followed by the documentation handoff commit. Branch remains feature/public-content-cms; no squash, rewrite, merge, remote change, deployment or booking activation.

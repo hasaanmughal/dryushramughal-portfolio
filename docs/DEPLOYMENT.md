@@ -1,5 +1,9 @@
 # Deployment and operating constraints
 
+Update 2026-12-12: owner confirms ap-northeast-1 (Tokyo, Japan). Region is now recorded; privacy/provider/retention approval is still outstanding. Owner selected 24h unconfirmed expiry, implemented in incremental migration 005 after 004. Apply each new file only once, then the updated verifier; keep booking off. The local HMAC abuse secret was generated privately; Turnstile keys remain missing. Local real PostgreSQL independent-connection testing passed nine checks and cleaned up its isolated cluster; hosted Auth/PostgREST/Turnstile/Worker acceptance remains separate.
+
+Owner subsequently confirmed both migrations succeeded and the hosted verifier returned SCHEDULING_CHECKS_PASSED/false. Agent-run hosted permission probes passed seven checks with no records or activation. SQL application is complete for these files; do not repeat them. Real Turnstile and authenticated hosted business-flow/Worker checks remain outstanding, along with privacy/retention and backup/restore gates.
+
 ## Phase 4 rollout boundary
 
 Local Phase 4 verification: Next/OpenNext builds passed and dry-run Worker size is 1513.50 KiB gzip (conservative budget 3072 KiB). Only ASSETS is bound; no paid runtime resources were added or deployment performed. The known Windows/experimental Node Proxy warnings remain. Production CPU, authenticated Worker scheduling and actual Turnstile/PostgREST/concurrent-connection acceptance are still pending.

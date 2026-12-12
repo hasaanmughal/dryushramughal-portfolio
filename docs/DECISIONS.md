@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-12 — Owner-selected 24h expiry and genuine local concurrency acceptance
+
+Context: owner asked to finish remaining Phase 4 work, chose 24h expiry and identified region ap-northeast-1. Browser host is unavailable; the restored SQL Editor cannot be captured. Official PostgreSQL 18 binaries were discovered locally.
+Decision: incremental migration 005 preserves published migration 004, moves implementations into private functions and adds checked wrappers for on-access expiry. Cancel requested rows at age>=24h, preserve confirmed rows, append one system expiry event/audit, and keep contact retention separate. Process bounded batches under the same lock without paid jobs. Staff reads also invoke expiry. Generate the missing local HMAC secret directly into ignored .env.local, keeping application booking false and never printing it. Owner performs hosted SQL in the existing preferred SQL Editor workflow.
+Consequences: new expiry boundary/idempotency/role tests pass. An isolated localhost-only PostgreSQL 18.1 cluster with separate psql connections passed nine transaction-race/DST checks, then stopped and removed its own generated data. Existing PostgreSQL installations/servers were untouched. Initial Windows inherited-pipe/service-environment issues in the manual harness were corrected and owned test artifacts cleaned before the successful run. This is not hosted Auth/PostgREST/Turnstile/Worker proof. Tokyo location is recorded, but patient-use/privacy/retention approval and real Turnstile keys remain outstanding; no billing, booking activation or deployment.
+
 ## 2026-12-12 — Publish accumulated work before hosted migration
 
 Context: owner explicitly requested committing the completed work before running the Phase 4 migration/verifier, lifting the earlier Git hold.

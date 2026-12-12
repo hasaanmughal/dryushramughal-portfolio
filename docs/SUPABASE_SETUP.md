@@ -1,8 +1,10 @@
 # First hosted database setup — SQL Editor
 
-Project supplied by owner: https://bxjwtpocjikxebvmymkw.supabase.co (reference bxjwtpocjikxebvmymkw). Owner confirmed a new, empty database and the Free plan on 2026-12-11. Region is not yet recorded. This is synthetic-development setup only, not approval for real patient data or commercial launch. No billing changes are authorized.
+Project supplied by owner: https://bxjwtpocjikxebvmymkw.supabase.co (reference bxjwtpocjikxebvmymkw). Owner confirmed a new, empty database and the Free plan on 2026-12-11, and region ap-northeast-1 (Tokyo, Japan) on 2026-12-12. This is synthetic-development setup only, not approval for real patient data or commercial launch. No billing changes are authorized.
 
 Browser automation is unavailable in this session, so the owner executes the SQL in the authenticated dashboard. The public URL identifies the project but does not grant SQL/admin access. No database password, service key or personal access token is required in chat.
+
+Phase 4 update (2026-12-12): owner reports successful one-time scheduling migration 004 and expiry migration 005, followed by SCHEDULING_CHECKS_PASSED/database_booking_enabled=false. These are already applied; do not rerun them. Seven anonymous hosted scheduling permission probes also passed without record creation. Initial-install instructions below remain historical setup guidance, not a request to repeat migrations.
 
 ## Apply the schema once
 

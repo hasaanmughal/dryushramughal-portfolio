@@ -2,6 +2,8 @@
 
 ## Implemented Phase 4 scheduling
 
+Expiry update: requested appointments automatically cancel after 24h at the next scheduling access, with `expired` history events. Availability and appointment RPCs process expiry under the global lock; authenticated staff GETs invoke the active-staff-only `expire_appointment_requests()` RPC before reading. Confirmed appointments do not expire. Processing is bounded (500/call) and lazy; no exact wall-clock job is implied. Existing API response shapes are unchanged. Apply migration 005 after 004 before using these updated handlers. Expiry does not create a public cancellation/lookup endpoint or grant reference-based access.
+
 All mutations require JSON, exact Origin and <=8 KiB bodies. Guest/staff appointment writes default off at both application and database layers. Public slot reads contain UTC intervals and timezone only, never contacts. Staff endpoints require current active doctor/receptionist; availability mutations require doctor. All scheduling responses are private/no-store/no-referrer/noindex. See SCHEDULING.md for transaction rules, approval gates and operational limits.
 
 | Route                                          | Input                                                             | Output                                                                              |
