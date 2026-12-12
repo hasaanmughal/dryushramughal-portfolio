@@ -13,6 +13,7 @@ const config = [
       ".git-sha1-backup/**",
       ".git-sha256-stage/**",
       ".next/**",
+      ".next-validation/**",
       ".open-next/**",
       ".wrangler/**",
       "coverage/**",
