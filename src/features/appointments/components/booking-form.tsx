@@ -129,6 +129,13 @@ export function BookingForm({
           Keep this reference privately. It does not provide access or
           cancellation rights. No email is required for this confirmation.
         </p>
+        {!staff && (
+          <p>
+            Unconfirmed requests expire 24 hours after the first submission.
+            This receipt records the original request; it is not a live status
+            check. Contact the clinic if you are unsure about confirmation.
+          </p>
+        )}
       </section>
     );
   return (

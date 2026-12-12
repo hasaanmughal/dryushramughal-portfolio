@@ -180,8 +180,9 @@ export function StaffBoard({
     <>
       {!enabled && (
         <p className="notice">
-          Scheduling writes are disabled pending setup and privacy approval.
-          Existing appointments remain readable to authorized staff.
+          New bookings and staff edits are disabled pending setup and privacy
+          approval. Existing appointments remain readable; unconfirmed requests
+          still follow the 24-hour expiry policy.
         </p>
       )}
       <div className="schedule-toolbar">

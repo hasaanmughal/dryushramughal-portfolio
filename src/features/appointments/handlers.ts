@@ -223,6 +223,10 @@ export async function staffAppointments(
       );
     }
     const client = session.client;
+    if (request.method === "GET") {
+      const expired = await client.rpc("expire_appointment_requests");
+      if (expired.error) databaseError(expired.error);
+    }
     const id = idInput ? z.uuid().parse(idInput) : undefined;
     let result: Response;
     if (request.method === "GET" && action === "events" && id) {
