@@ -1,3 +1,9 @@
+# Quick laptop layout review ? 2026-12-12
+
+Checked Chromium at 1280x800, 1440x900 and 1512x982 using the isolated offline production artifact. Regression initially caught repeated Book navigation failing to bring the heading into view. Changed header Book and homepage hero CTA to native fragment anchors, retaining Next routing for ordinary pages; repeated clicks now scroll reliably. Focused browser assertions pass for page/panel overflow, navigation bounds, visible booking heading after clicks and reduced-motion scroll/transition suppression. No mail/appointments or provider changes.
+
+WebKit is not installed on this Windows machine; no Safari/macOS performance or frame-rate claim. Existing latest timezone simplification is included in this production build. Build/type compilation passed; targeted lint/whitespace checks follow before commit. Browser assertions completed in 3 seconds; existing local runner shutdown can hang and is stopped after results, separately from assertion success. No full suite or Worker build was run.
+
 # Appointment form simplification ? 2026-12-12
 
 Removed the first display-timezone selector at the owner request. Shared guest/walk-in slot picker and booking receipt now consistently use the selected clinic timezone; UTC API payloads, clinic-local dates, validation and booking security remain unchanged. No migration or environment changes required. Prior homepage commits 0baf110 and 2e9ff4a were confirmed pushed. Validation: typecheck, targeted ESLint, formatting and whitespace checks passed. No new tests or full build for this small control removal; no live emails or appointments were created.

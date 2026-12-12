@@ -52,11 +52,11 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="hero-bottom">
-            <Link
+            <a
               className="button"
               href={
                 process.env.APPOINTMENTS_ENABLED === "true"
-                  ? "/#book"
+                  ? "#book"
                   : "/contact"
               }
             >
@@ -64,7 +64,7 @@ export default async function HomePage() {
                 ? "Request an appointment"
                 : "Contact the clinic"}
               <Icon />
-            </Link>
+            </a>
             <p>
               Get to know your doctor.
               <br />
