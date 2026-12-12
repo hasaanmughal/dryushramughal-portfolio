@@ -1,3 +1,7 @@
+# Booking-section photo ? 2026-12-12
+
+Owner supplied public/images/bookappointment section img.jpg. Inspected and measured 960x1280; connected it beside the homepage booking form with descriptive alt text, explicit dimensions, existing responsive rounded frame and photo-specific crop positioning to retain the doctor in narrow/landscape frames. No image modification, API/booking behavior, database or prototype changes. Typecheck, targeted lint, formatting and whitespace checks passed; no new tests/full build for the image substitution.
+
 # Updated about photo ? 2026-12-12
 
 Owner replaced the about-section JPG. Inspected the updated asset and measured 960x966; adjusted its intrinsic height and versioned the image URL to avoid a stale browser copy. Existing responsive frame and alt text retained. No image manipulation, prototype change or database operation. Focused lint, formatting and whitespace checks passed; no new tests/full build for this asset replacement.

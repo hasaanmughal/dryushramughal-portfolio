@@ -3126,3 +3126,7 @@ label {
     animation: hero-type-reveal 1.6s steps(14, end) 0.2s both;
   }
 }
+
+.home-booking-aside .booking-photo img {
+  object-position: 65% 55%;
+}

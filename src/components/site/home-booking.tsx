@@ -2,7 +2,7 @@ import { bookingChoices } from "../../features/appointments/choices";
 import { BookingForm } from "../../features/appointments/components/booking-form";
 import type { ContentRecord } from "../../features/content/model";
 import { recordText } from "../../features/content/site-data";
-import { Portrait } from "./sections";
+import Image from "next/image";
 
 export async function HomeBooking({
   profile,
@@ -19,7 +19,15 @@ export async function HomeBooking({
   return (
     <section id="book" className="home-booking" aria-labelledby="booking-title">
       <div className="home-booking-aside">
-        <Portrait profile={profile} />
+        <div className="portrait has-photo booking-photo">
+          <Image
+            src="/images/bookappointment%20section%20img.jpg"
+            alt="Dr Yushra preparing the dental light"
+            width={960}
+            height={1280}
+            unoptimized
+          />
+        </div>
         <div className="home-booking-details">
           <div>
             <h3>Visit details</h3>
