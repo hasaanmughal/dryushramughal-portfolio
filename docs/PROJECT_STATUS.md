@@ -1,3 +1,7 @@
+# Appointment form simplification ? 2026-12-12
+
+Removed the first display-timezone selector at the owner request. Shared guest/walk-in slot picker and booking receipt now consistently use the selected clinic timezone; UTC API payloads, clinic-local dates, validation and booking security remain unchanged. No migration or environment changes required. Prior homepage commits 0baf110 and 2e9ff4a were confirmed pushed. Validation: typecheck, targeted ESLint, formatting and whitespace checks passed. No new tests or full build for this small control removal; no live emails or appointments were created.
+
 # Homepage booking placement ? 2026-12-12
 
 Owner requested booking on the homepage immediately above consultation fees. Added responsive two-column portrait/contact and booking section; narrow screens stack, form fields stay one column within the panel, and OTP controls retain explicit spacing. Public phone/email come only from published profile data; no invented hours, photo, credentials or message/clinical-information field. Header/hero/footer links use /#book and /book redirects there. Existing guest APIs, verification, staff workflows, database and environment gates are unchanged. Brevo hosted delivery remains unverified after the owner reported a blocked outbound IP; this UI change does not resolve that operational issue.

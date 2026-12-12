@@ -113,8 +113,7 @@ export function BookingForm({
       const clinicZone =
         clinics.find((clinic) => clinic.id === parsed.data.clinic_id)
           ?.timezone || "Asia/Karachi";
-      const displayZone = String(form.get("display_timezone") || "clinic");
-      setReceiptZone(displayZone === "clinic" ? clinicZone : displayZone);
+      setReceiptZone(clinicZone);
       setReceipt(bookingReceipt.parse(result.data));
     } catch {
       setMessage(

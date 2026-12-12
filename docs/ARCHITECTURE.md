@@ -1,5 +1,7 @@
 # Implemented architecture
 
+Owner simplification (2026-12-12): removed the booking display-timezone selector. Slot labels and receipts now always use the selected clinic timezone; clinic-local dates and UTC database/API instants are unchanged. This supersedes the earlier display-zone preference described below.
+
 Homepage booking (2026-12-12): guest booking is embedded at /#book immediately before consultation fees. The server-rendered section loads published booking choices with a local unavailable state, reuses the existing BookingForm and all OTP/Turnstile/idempotency/validation behavior, and uses a responsive portrait/contact sidebar. /book redirects to /#book for existing links. Header, hero and footer point directly to the section. No database/API contract, activation flag or provider setting changes. Reference photography is not bundled; existing approved profile media or original illustration is used.
 
 OTP presentation update (2026-12-12): verification section uses a spaced grid card, full-width email field, non-overlapping code/button row and a stacked small-screen layout. Verified badge is controlled by the parent's current proof state, avoiding stale success presentation after a rejected/expired proof. Brevo now receives a fixed email-safe HTML template plus plain-text alternative, with a six-digit-only interpolation guard; no remote assets, trackers or patient/visit details. No schema/API/security-policy change or dependency is introduced.
