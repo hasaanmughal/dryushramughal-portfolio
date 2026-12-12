@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-12 - Publish owner-cleared educational photo collection
+
+Owner confirmed permission for public use, including patient consent where required, and removed identifying details for all 27 case-study photos. Publish only those approved copies in four ordered groups; leave descriptions empty. Use a source-managed typed collection and native dialog with explicit controls rather than a clinical database schema, public upload endpoint or new paid service. Public assets are openly retrievable. Retain private draft files/guards for future intake and obtain separate clearance for future images. No invented diagnosis/outcome, patient-record storage or blanket future publication permission.
+
 ## 2026-12-12 — Vercel Hobby request conflicts with production scope
 
 Owner requested Vercel deployment and confirmed Hobby/free. Current Vercel Terms of Service section 4 limits Hobby to personal or non-commercial use; professional doctor service/appointment use is not presumed eligible. PKR 0 and no-paid-service authorization remain unchanged. Decision: document the cost/eligibility blocker and pause Vercel production provisioning, without buying Pro, misclassifying the site or silently switching hosts. Existing Cloudflare Workers/OpenNext configuration is retained pending owner direction. Native Next technical settings and correct feature branch are documented for an eligible future Vercel arrangement; Node24 support was verified. No hosting configuration, secrets, billing, merges, deployment or patient activation was performed. Public rollout must start with booking/email disabled and synthetic fixtures unpublished; privacy/provider/retention/runtime/backup acceptance remains separate. Source: https://vercel.com/legal/terms.
