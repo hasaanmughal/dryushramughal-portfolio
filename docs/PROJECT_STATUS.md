@@ -1,3 +1,7 @@
+# Case-study HTML integration - 2026-12-12
+
+Reviewed owner-added index.html: identical to the private draft HTML and matches all 27 existing JPEGs/order in four manifest groups (6/6/7/8). Continued existing local-preview implementation in /case-studies and its guarded image route; no description or clinical interpretation added. Root import HTML and .case-study-drafts are excluded from Git and Vercel uploads. Added CASE_STUDIES guide and five synthetic gate/path regressions (passed). Public deployment intentionally retains the unpublished case-study state pending recorded clearance; no clinical image files are committed or uploaded. Source-only draft UI/loader/route and ignore rules are in scope for this commit; certificate files remain untouched. Typecheck, targeted ESLint, formatting/whitespace and isolated offline production build passed. No new browser/live clinical-image acceptance or Worker build claimed. Navbar 8722294 push confirmed.
+
 # Navbar name homepage navigation - 2026-12-12
 
 Confirmed Dr Yushra wordmark links to /. Added explicit scroll-to-top when clicked from the homepage, closes mobile menu, and respects reduced-motion preference. Next page navigation retains scroll handling. Targeted ESLint, formatting and whitespace checks passed; no full build/new tests for this small navigation adjustment. Separate ongoing case-study work is preserved and excluded from this commit.
@@ -18,7 +22,7 @@ $env:APP_BUILD_DIR = '.next-validation'
 npm run dev -- --webpack --hostname 127.0.0.1 --port 4312
 ```
 
-Validated all 27 original JPEGs against attachment counts, filenames, byte sizes, and JPEG signatures.
+Validated all 27 original JPEGs against attachment counts, filenames, byte sizes, and JPEG signatures. The local page rendered four galleries, and all 27 image URLs returned JPEGs with caching disabled. Cross-site and missing image requests returned 404. A local production build showed the public empty state and returned 404 for draft image requests with the preview setting present. Targeted lint and formatting, TypeScript, and all 141 Vitest tests passed.
 
 # Browser tab title - 2026-12-12
 
