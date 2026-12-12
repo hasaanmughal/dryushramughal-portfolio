@@ -42,7 +42,7 @@ export default async function HomePage() {
             A place to get to know your doctor
           </span>
           <h1 className="hero-title">Meet Dr Yushra</h1>
-          <div className="portrait hero-portrait">
+          <div className="portrait hero-portrait hero-portrait-dr">
             <Image
               src="/images/hero%20img.png"
               alt="Dr Yushra"

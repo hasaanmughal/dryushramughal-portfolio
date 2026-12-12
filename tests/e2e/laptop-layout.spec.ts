@@ -15,6 +15,12 @@ test("laptop layouts keep navigation and booking within the viewport", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const title = page.locator(".hero-title");
+    expect(
+      await title.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+    ).toBe(true);
     const navigation = page.getByRole("navigation", {
       name: "Main navigation",
     });
@@ -32,6 +38,17 @@ test("laptop layouts keep navigation and booking within the viewport", async ({
       ),
     ).toBe(true);
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page
+      .locator(".hero-title")
+      .evaluate((element) => element.scrollWidth <= element.clientWidth),
+  ).toBe(true);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
     await page.evaluate(
