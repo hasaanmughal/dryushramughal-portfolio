@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ProfessionalSummary } from "../../../components/site/professional-summary";
 import { doctorDetails } from "../../../features/profile/personalization";
 import { siteContent, recordText } from "../../../features/content/site-data";
 import { PublicRecord } from "../../../features/content/public";
@@ -16,7 +17,7 @@ export default async function AboutPage() {
   return (
     <main id="main-content" className="container page-main">
       <PageIntro label="Behind the Practice" title="Get to Know Your Doctor">
-        {doctorDetails.summary}
+        <ProfessionalSummary text={doctorDetails.summary} />
       </PageIntro>
       <section className="about-section">
         <div className="portrait has-photo">

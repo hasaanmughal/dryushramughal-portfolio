@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { doctorDetails } from "../../features/profile/personalization";
 import { HomeBooking } from "../../components/site/home-booking";
+import { ProfessionalSummary } from "../../components/site/professional-summary";
 import { siteContent, recordText } from "../../features/content/site-data";
 import { Icon, Pulse } from "../../components/site/icon";
 import { Carousel } from "../../components/site/carousel";
@@ -109,8 +110,12 @@ export default async function HomePage() {
             <span className="eyebrow">The person behind the care</span>
             <h2>About{name ? ` ${name}` : " your doctor"}</h2>
             <p className="about-statement">
-              {recordText(profile, "biography").slice(0, 420) ||
-                doctorDetails.summary}
+              <ProfessionalSummary
+                text={
+                  recordText(profile, "biography").slice(0, 420) ||
+                  doctorDetails.summary
+                }
+              />
             </p>
             <Link className="button" href="/about">
               More about me

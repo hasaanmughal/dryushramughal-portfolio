@@ -1,3 +1,7 @@
+# Professional summary emphasis - 2026-12-12
+
+Bolded owner-selected PPSC-appointed Dental Surgeon (BS-17) and specialization in Prosthodontics phrases in homepage About Dr Yushra and About-page introduction using semantic strong elements and escaped React text. Wording and developing-specialization status retained. Other CMS content unaffected. New untracked certificate images are owner work and excluded from this commit. Targeted lint, formatting and whitespace checks passed; no new tests/full build for this typography change.
+
 # Owner-supplied professional profile copy - 2026-12-12
 
 Added Dr Yushra public introduction, biography, qualifications (FCPS-II explicitly In Training, Prosthodontics), experience, commitment, Lahore location and contact details supplied by owner. Central personalization module supplies empty-CMS fallbacks; published CMS biography/contact/qualification/experience records still take precedence. About page uses supplied headings and about photo; homepage summary and contact/booking contact fallbacks use the same public details. Phone displays local format and links internationally. No invented dates, completed fellowship claim, database writes, Brevo sender change or prototype modification. Static owner copy is intentionally independent of CMS publish/unpublish; remove/update it in personalization.ts to withdraw those fallbacks. Typecheck, targeted ESLint, formatting and whitespace checks passed. No new tests, full build, hosted mutation or deployment verification for this public copy update.
