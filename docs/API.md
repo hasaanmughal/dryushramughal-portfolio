@@ -1,5 +1,7 @@
 # API contracts
 
+Booking input UX update (2026-12-12): API contracts do not change. Country selector and display timezone are client preferences; clients still submit only contact_phone as an international-format string and starts_at as the selected UTC instant. Visit date queries remain clinic-local even when slots are displayed in another zone. The UI checks possible number length/country prefix and normalizes national trunk prefixes; server still applies its existing bounded phone-character schema. No phone verification/SMS is implied.
+
 ## Owner amendment: mandatory guest email verification
 
 2026-12-12. See [BOOKING_EMAIL.md](BOOKING_EMAIL.md). Earlier optional-email contracts below are superseded for guest bookings only. POST `/api/v1/appointments/email/request` accepts strict `{email,turnstile_token}`, returns 202 `{data:{id,expires_in:600,resend_after:60}}` after provider acceptance. POST `/api/v1/appointments/email/verify` accepts strict `{email,id,code}` (six-digit string preserving leading zeros), returns `{data:{proof}}` only after valid, unexpired, attempt-limited verification. Responses use private/no-store headers. No code, email or internal hash is returned. Origin checks apply; no patient login is created.

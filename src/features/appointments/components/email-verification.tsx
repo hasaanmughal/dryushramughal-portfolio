@@ -7,10 +7,12 @@ export function EmailVerification({
   token,
   onChallengeUsed,
   onVerified,
+  verified,
 }: {
   token: string;
   onChallengeUsed: () => void;
   onVerified: (value: VerifiedEmail | null) => void;
+  verified: boolean;
 }) {
   const [email, setEmail] = useState("");
   const [challenge, setChallenge] = useState<{
@@ -19,9 +21,11 @@ export function EmailVerification({
   } | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [verified, setVerified] = useState(false);
   const [message, setMessage] = useState("");
   const [resendAt, setResendAt] = useState(0);
+  const statusMessage = verified
+    ? "Email verified. Choose your visit and submit before the ten-minute verification deadline."
+    : message;
   async function act(verify: boolean) {
     if (busy) return;
     const normalized = email.trim().toLowerCase();
@@ -46,6 +50,7 @@ export function EmailVerification({
     }
     setBusy(true);
     setMessage("");
+    if (!verify) onVerified(null);
     try {
       const response = await fetch(
         `/api/v1/appointments/email/${verify ? "verify" : "request"}`,
@@ -73,15 +78,10 @@ export function EmailVerification({
           .regex(/^[0-9a-f]{64}$/)
           .parse(result.data.proof);
         onVerified({ email: normalized, id: challenge!.id, proof });
-        setVerified(true);
         setCode("");
-        setMessage(
-          "Email verified. Choose your visit and submit before the ten-minute verification deadline.",
-        );
       } else {
         setChallenge({ id: z.uuid().parse(result.data.id), email: normalized });
         setResendAt(Date.now() + 60000);
-        setVerified(false);
         onVerified(null);
         setCode("");
         setMessage(
@@ -98,8 +98,20 @@ export function EmailVerification({
     }
   }
   return (
-    <div className="field-wide">
-      <p>
+    <section
+      className="field-wide email-verification"
+      aria-label="Email verification"
+      aria-busy={busy}
+    >
+      <div className="email-verification-heading">
+        <h3>Verify your email</h3>
+        <span
+          className={`email-verification-badge${verified ? " is-verified" : ""}`}
+        >
+          {verified ? "Verified" : "Required"}
+        </span>
+      </div>
+      <div className="email-verification-field">
         <label htmlFor="contact-email">Email · verification required</label>
         <input
           id="contact-email"
@@ -113,52 +125,63 @@ export function EmailVerification({
           onChange={(event) => {
             setEmail(event.target.value);
             setChallenge(null);
-            setVerified(false);
             setCode("");
             setMessage("");
             onVerified(null);
           }}
         />
-      </p>
-      <p>
+      </div>
+      <p className="email-verification-note">
         Email verification is required before sending a request. Requesting a
         code does not reserve a time or confirm an appointment.
       </p>
-      <button type="button" disabled={busy} onClick={() => act(false)}>
-        {busy
-          ? "Please wait…"
-          : challenge
-            ? "Send a new code"
-            : "Send verification code"}
-      </button>
+      <div className="email-verification-actions">
+        <button type="button" disabled={busy} onClick={() => act(false)}>
+          {busy
+            ? "Please wait…"
+            : challenge
+              ? "Send a new code"
+              : "Send verification code"}
+        </button>
+      </div>
       {challenge && !verified && (
-        <p>
+        <div className="email-code-panel">
           <label htmlFor="email-code">Six-digit verification code</label>
-          <input
-            id="email-code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            value={code}
-            disabled={busy}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                void act(true);
+          <div className="email-code-controls">
+            <input
+              id="email-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              value={code}
+              disabled={busy}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  void act(true);
+                }
+              }}
+              onChange={(event) =>
+                setCode(event.target.value.replace(/\D/g, ""))
               }
-            }}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-          />
-          <button type="button" disabled={busy} onClick={() => act(true)}>
-            Verify email
-          </button>
-        </p>
+            />
+            <button type="button" disabled={busy} onClick={() => act(true)}>
+              Verify email
+            </button>
+          </div>
+        </div>
       )}
-      <p role="status" aria-live="polite">
-        {message}
+      <p
+        className={`email-verification-status${verified ? " is-verified" : ""}`}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        hidden={!statusMessage}
+      >
+        {statusMessage}
       </p>
-    </div>
+    </section>
   );
 }

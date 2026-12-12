@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-12 — Searchable country codes and display timezone
+
+Owner requested a timezone option plus searchable phone country codes. Added a display-only supported-IANA/UTC selector, retaining clinic-local visit-date semantics so conversion cannot silently change a doctor's working day or UTC booking instant. Converted labels include calendar date when zones differ; receipt uses the chosen display zone. Phone controls search English country names, two-letter country codes and dial codes, default Pakistan +92, and normalize national trunk prefixes without duplicating an entered international prefix. Country metadata/possible-length parsing comes from pinned MIT libphonenumber-js 1.13.18/min instead of an incomplete hand-maintained calling-code table. Browser input validation is convenience, not ownership verification or a substitute for server bounds. No paid dependency, geolocation/network lookup or new API/schema is introduced. Fresh production/Worker deployment acceptance remains separate from browser preview checks.
+
 ## 2026-12-12 — Mandatory guest OTP through Brevo
 
 Context: owner has no domain, selected their Gmail sender, made email verification mandatory before guest booking, then explicitly chose Brevo. This overrides the original optional Resend/non-dependent email design; unrelated Phase 5 work remains deferred.
