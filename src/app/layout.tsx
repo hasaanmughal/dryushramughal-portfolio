@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Doctor portfolio",
+  title: "Dr Yushra",
   description: "Professional website under development.",
   icons: {
     icon: { url: "/images/hero%20img.png?v=1", type: "image/png" },

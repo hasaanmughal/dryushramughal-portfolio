@@ -1,3 +1,7 @@
+# Browser tab title - 2026-12-12
+
+Owner requested browser tab title Dr Yushra. Updated root Next metadata title; favicon and other metadata remain unchanged. Reviewed route metadata declarations and whitespace; no tests/build/typecheck for this static copy change. Untracked certificate images preserved and excluded.
+
 # Public phone update - 2026-12-12
 
 Owner replaced the shared public phone with 03354477844 and international tel target +923354477844. About/contact/booking sections consume this centralized personalization value when no published CMS phone overrides it. No database mutation, OTP sender change or prototype update. Verified former number absent from src and whitespace clean; no tests/build/typecheck for this simple copy edit. Owner certificate files remain untracked and untouched.
