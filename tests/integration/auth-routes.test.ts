@@ -95,6 +95,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("actual auth HTTP adapters with synthetic provider", () => {
+  it("rejects the old 64-character fixture before invite verification", async () => {
+    const response = await handleAuth(
+      request("/api/v1/auth/accept-invite", {
+        tokenHash: "a".repeat(64),
+        password: "synthetic-password",
+      }),
+      "invite",
+    );
+    expect(response.status).toBe(400);
+    expect(mock.verifyOtp).not.toHaveBeenCalled();
+  });
   it("protects Server Component pages independently of Proxy", async () => {
     expect((await staffForPage()).role).toBe("doctor");
     mock.maybeSingle.mockResolvedValue({
@@ -236,7 +247,7 @@ describe("actual auth HTTP adapters with synthetic provider", () => {
   it("accepts an invite through provider verification, staff lookup and password update", async () => {
     const response = await handleAuth(
       request("/api/v1/auth/accept-invite", {
-        tokenHash: "a".repeat(64),
+        tokenHash: "a".repeat(56),
         password: "synthetic-password",
       }),
       "invite",
@@ -244,7 +255,7 @@ describe("actual auth HTTP adapters with synthetic provider", () => {
     expect(response.status).toBe(200);
     expect(mock.verifyOtp).toHaveBeenCalledWith({
       type: "invite",
-      token_hash: "a".repeat(64),
+      token_hash: "a".repeat(56),
     });
     expect(mock.updateUser).toHaveBeenCalledWith({
       password: "synthetic-password",

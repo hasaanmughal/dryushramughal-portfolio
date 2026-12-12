@@ -41,7 +41,7 @@ test("unconfigured admin routes fail closed without exposing a dashboard", async
 test("invitation fragment is removed from history and submitted only in the POST body", async ({
   page,
 }) => {
-  const token = "a".repeat(64);
+  const token = "a".repeat(56);
   await page.route("**/api/v1/auth/accept-invite", async (route) => {
     expect(route.request().url()).not.toContain(token);
     expect(route.request().postDataJSON()).toEqual({

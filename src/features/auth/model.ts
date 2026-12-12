@@ -43,7 +43,8 @@ export const loginSchema = z
   .strict();
 export const inviteSchema = z
   .object({
-    tokenHash: z.string().regex(/^[a-f0-9]{64}$/),
+    // Supabase GenerateTokenHash uses hex-encoded SHA-224 (28 bytes).
+    tokenHash: z.string().regex(/^[a-f0-9]{56}$/),
     password: z.string().min(12).max(128),
   })
   .strict();
@@ -114,7 +115,9 @@ export async function acceptStaffInvite(
     throw new AuthFailure(
       "VALIDATION_ERROR",
       400,
-      "Use a valid invitation and a password of 12 to 128 characters.",
+      parsed.error.issues.some((issue) => issue.path[0] === "tokenHash")
+        ? "Open the complete invitation link from the file again, then choose your password."
+        : "Choose a password of 12 to 128 characters.",
     );
   await gateway.verifyInvite(parsed.data.tokenHash);
   try {

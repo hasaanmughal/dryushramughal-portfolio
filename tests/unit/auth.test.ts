@@ -87,6 +87,20 @@ describe("staff authorization", () => {
 });
 
 describe("login and invitation lifecycle", () => {
+  it.each(["", "a".repeat(55), "a".repeat(57), "a".repeat(64), "z".repeat(56)])(
+    "rejects malformed invite hashes before calling the provider (%#)",
+    async (tokenHash) => {
+      const auth = gateway();
+      await expect(
+        acceptStaffInvite(auth, { tokenHash, password: "synthetic-password" }),
+      ).rejects.toMatchObject({
+        status: 400,
+        message:
+          "Open the complete invitation link from the file again, then choose your password.",
+      });
+      expect(auth.verifyInvite).not.toHaveBeenCalled();
+    },
+  );
   const input = {
     email: "synthetic@example.com",
     password: "synthetic-password",
@@ -133,18 +147,18 @@ describe("login and invitation lifecycle", () => {
     const auth = gateway();
     await expect(
       acceptStaffInvite(auth, {
-        tokenHash: "a".repeat(64),
+        tokenHash: "a".repeat(56),
         password: input.password,
       }),
     ).resolves.toMatchObject({ role: "doctor" });
-    expect(auth.verifyInvite).toHaveBeenCalledWith("a".repeat(64));
+    expect(auth.verifyInvite).toHaveBeenCalledWith("a".repeat(56));
     expect(auth.updatePassword).toHaveBeenCalledWith(input.password);
     await expect(
-      acceptStaffInvite(auth, { tokenHash: "a".repeat(64), password: "short" }),
+      acceptStaffInvite(auth, { tokenHash: "a".repeat(56), password: "short" }),
     ).rejects.toMatchObject({ status: 400 });
     await expect(
       acceptStaffInvite(auth, {
-        tokenHash: "a".repeat(64),
+        tokenHash: "a".repeat(56),
         password: input.password,
         role: "doctor",
       }),
@@ -154,7 +168,7 @@ describe("login and invitation lifecycle", () => {
     const auth = gateway({ readStaff: async () => null });
     await expect(
       acceptStaffInvite(auth, {
-        tokenHash: "a".repeat(64),
+        tokenHash: "a".repeat(56),
         password: input.password,
       }),
     ).rejects.toMatchObject({ status: 403 });
@@ -169,7 +183,7 @@ describe("login and invitation lifecycle", () => {
     });
     await expect(
       acceptStaffInvite(auth, {
-        tokenHash: "b".repeat(64),
+        tokenHash: "b".repeat(56),
         password: input.password,
       }),
     ).rejects.toMatchObject({ status: 401 });
@@ -183,7 +197,7 @@ describe("login and invitation lifecycle", () => {
     });
     await expect(
       acceptStaffInvite(auth, {
-        tokenHash: "a".repeat(64),
+        tokenHash: "a".repeat(56),
         password: input.password,
       }),
     ).rejects.toMatchObject({ status: 503 });
