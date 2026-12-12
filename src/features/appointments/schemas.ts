@@ -24,7 +24,15 @@ export const bookingSchema = z
   })
   .strict();
 export const guestBooking = bookingSchema
-  .extend({ turnstile_token: z.string().min(1).max(2048) })
+  .extend({
+    contact_email: z
+      .email()
+      .max(254)
+      .transform((value) => value.toLowerCase()),
+    turnstile_token: z.string().min(1).max(2048),
+    email_verification_id: z.uuid(),
+    email_verification_proof: z.string().regex(/^[0-9a-f]{64}$/),
+  })
   .strict();
 export const statusChange = z
   .object({

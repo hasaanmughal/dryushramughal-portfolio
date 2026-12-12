@@ -35,7 +35,9 @@ const body = {
   starts_at: "2030-01-01T04:00:00Z",
   contact_name: "Synthetic",
   contact_phone: "00000000000",
-  contact_email: null,
+  contact_email: "synthetic@example.com",
+  email_verification_id: id,
+  email_verification_proof: "b".repeat(64),
   turnstile_token: "synthetic-token",
 };
 function request(
@@ -61,6 +63,9 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "synthetic");
   vi.stubEnv("TURNSTILE_SECRET_KEY", "synthetic");
   vi.stubEnv("BOOKING_ABUSE_SECRET", "a".repeat(32));
+  vi.stubEnv("EMAIL_ENABLED", "true");
+  vi.stubEnv("BREVO_API_KEY", "synthetic");
+  vi.stubEnv("EMAIL_FROM", "sender@example.com");
   mock.getUser.mockResolvedValue({ id });
   mock.readStaff.mockResolvedValue({ id, role: "doctor", active: true });
   mock.verify.mockResolvedValue(undefined);
@@ -69,6 +74,18 @@ afterEach(() => vi.unstubAllEnvs());
 it("fails closed while disabled before verification or provider mutation", async () => {
   vi.stubEnv("APPOINTMENTS_ENABLED", "false");
   expect((await guestAppointment(request("POST"))).status).toBe(503);
+  expect(mock.rpc).not.toHaveBeenCalled();
+});
+it("requires email proof and blocks guest submission when email is unavailable", async () => {
+  const { email_verification_proof: _proof, ...withoutProof } = body;
+  void _proof;
+  expect((await guestAppointment(request("POST", withoutProof))).status).toBe(
+    400,
+  );
+  vi.stubEnv("EMAIL_ENABLED", "false");
+  const result = await guestAppointment(request("POST"));
+  expect(result.status).toBe(503);
+  expect((await result.json()).error.code).toBe("EMAIL_UNAVAILABLE");
   expect(mock.rpc).not.toHaveBeenCalled();
 });
 it("rejects origin and extra clinical fields before privileged operations", async () => {

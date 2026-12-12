@@ -14,6 +14,8 @@ import {
 } from "../../lib/security/auth-http";
 import { verifyTurnstile, abuseKey } from "../../lib/security/turnstile";
 import { parseAuthEnvironment } from "../../lib/validation/environment";
+import { hashProof } from "./email-verification";
+import { emailEnvironment } from "../../lib/notifications/brevo";
 import {
   bookingSchema,
   guestBooking,
@@ -39,6 +41,12 @@ function enabled() {
     );
 }
 function databaseError(error: { code?: string; message?: string }): never {
+  if (error.message === "EMAIL_VERIFICATION_REQUIRED")
+    throw new ContentFailure(
+      "EMAIL_VERIFICATION_REQUIRED",
+      400,
+      "Verify your email again before submitting this request.",
+    );
   if (error.message === "BOOKING_DISABLED")
     throw new ContentFailure(
       "BOOKING_DISABLED",
@@ -146,6 +154,7 @@ export async function guestAppointment(request: NextRequest) {
     enabled();
     const env = parseAuthEnvironment(process.env);
     assertSameOrigin(request, env.NEXT_PUBLIC_SITE_URL);
+    emailEnvironment();
     const input = guestBooking.parse(await readJsonBody(request));
     const id = z.uuid().parse(request.headers.get("Idempotency-Key"));
     if (
@@ -180,7 +189,11 @@ export async function guestAppointment(request: NextRequest) {
         429,
         "Too many attempts. Please wait 15 minutes before trying again.",
       );
-    const { turnstile_token: _token, ...contact } = input;
+    const {
+      turnstile_token: _token,
+      email_verification_proof: proof,
+      ...contact
+    } = input;
     void _token;
     const challengeHash = Array.from(
       new Uint8Array(
@@ -198,6 +211,11 @@ export async function guestAppointment(request: NextRequest) {
         idempotency_key: id,
         walk_in: false,
         challenge_hash: challengeHash,
+        verification_email_hash: await abuseKey(
+          `otp-email:${input.contact_email}`,
+          process.env.BOOKING_ABUSE_SECRET,
+        ),
+        email_proof_hash: await hashProof(proof),
       },
     });
     if (error) databaseError(error);
